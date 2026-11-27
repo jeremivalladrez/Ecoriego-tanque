@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EcoRiego | Monitoreo de Tanque y Seguridad</title>
+  <style>
+    :root {
+      --bg: #0b132b;
+      --surface: #1c2541;
+      --surface-alt: #253256;
+      --primary: #3a86ff;
+      --accent: #06d6a0;
+      --warning: #ffd166;
+      --danger: #ef476f;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: rgba(255, 255, 255, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(160deg, #0b132b 0%, #111d3a 100%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px 16px 40px;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 22px;
+      margin-bottom: 20px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
+
+    .brand h1 {
+      font-size: 1.45rem;
+      color: var(--accent);
+      letter-spacing: 0.3px;
+    }
+
+    .brand p {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      background: rgba(6, 214, 160, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(6, 214, 160, 0.3);
+    }
+
+    .status-badge.offline {
+      background: rgba(255, 209, 102, 0.14);
+      color: var(--warning);
+      border-color: rgba(255, 209, 102, 0.3);
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .lcd-wrapper {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 20px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .lcd-info h2 {
+      font-size: 1rem;
+      color: var(--text);
+    }
+
+    .lcd-info p {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .lcd-screen {
+      background: #0d47a1;
+      border: 4px solid #1e293b;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-family: "Courier New", Courier, monospace;
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: 1.5px;
+      color: #e0f2fe;
+      text-shadow: 0 0 6px rgba(224, 242, 254, 0.6);
+      min-width: 245px;
+      box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.45);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .card-title {
+      font-size: 0.86rem;
+      color: var(--muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .pin-tag {
+      font-size: 0.74rem;
+      background: var(--surface-alt);
+      color: #cbd5e1;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .card-value {
+      font-size: 1.7rem;
+      font-weight: 700;
+      margin: 6px 0;
+    }
+
+    .card-sub {
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 10px;
+      background: #0f172a;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 50%;
+      background: var(--accent);
+      transition: width 0.35s ease, background 0.35s ease;
+    }
+
+    .ok { color: var(--accent); }
+    .warn { color: var(--warning); }
+    .danger { color: var(--danger); }
+
+    .leds-row {
+      display: flex;
+      gap: 12px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .led-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: #0f172a;
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    .led-pill.active-green {
+      color: #4ade80;
+      border-color: rgba(74, 222, 128, 0.4);
+      background: rgba(74, 222, 128, 0.12);
+    }
+
+    .led-pill.active-red {
+      color: #f87171;
+      border-color: rgba(248, 113, 113, 0.4);
+      background: rgba(248, 113, 113, 0.12);
+    }
+
+    .led-pill.active-yellow {
+      color: #facc15;
+      border-color: rgba(250, 204, 21, 0.4);
+      background: rgba(250, 204, 21, 0.12);
+    }
+
+    .control-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+    }
+
+    .control-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .control-top h3 {
+      font-size: 1.02rem;
+      color: var(--text);
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button {
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button.primary {
+      background: var(--primary);
+      border-color: transparent;
+    }
+
+    .sliders {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+      margin-top: 10px;
+    }
+
+    .slider-box {
+      background: #131c36;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .slider-box label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      color: #cbd5e1;
+      margin-bottom: 8px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 22px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>EcoRiego — Monitor de Tanque y Seguridad</h1>
+        <p>ESP-32S • HC-SR04 • HW-038 • PIR • Control de Bomba y Alertas</p>
+      </div>
+      <div id="connBadge" class="status-badge offline">
+        <span class="dot"></span>
+        <span id="connText">Modo Simulación Local</span>
+      </div>
+    </header>
+
+    <section class="lcd-wrapper">
+      <div class="lcd-info">
+        <h2>Espejo Pantalla LCD 16x2</h2>
+        <p>Refleja exactamente los mensajes de estado del sistema físico</p>
+      </div>
+      <div class="lcd-screen">
+        <div id="lcdLine1">ESTADO NORMAL</div>
+        <div id="lcdLine2">D:8.5cm B:OFF</div>
+      </div>
+    </section>
+
+    <section class="grid">
+      <div class="card">
+        <div>
+          <div class="card-header">
+            <span class="card-title">Distancia Tanque</span>
+            <span class="pin-tag">GPIO 23 / 22</span>
+          </div>
+          <div id="valDist" class="card-value ok">8.5 cm</div>
+          <div id="subDist" class="card-sub">Nivel óptimo (&lt; 14.0 cm)</div>
+        </div>
+        <div class="progress-bar">
+          <div id="barDist" class="progress-fill" style="width: 65%;"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div>
+          <div class="card-header">
+            <span class="card-title">Sensor de Agua</span>
+            <span class="pin-tag">GPIO 34</span>
+          </div>
+          <div id="valAgua" class="card-value ok">420</div>
+          <div id="subAgua" class="card-sub">Por debajo del límite (&lt; 1500)</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div>
+          <div class="card-header">
+            <span class="card-title">Bomba de Agua</span>
+            <span class="pin-tag">Relé GPIO 25</span>
+          </div>
+          <div id="valBomba" class="card-value">APAGADA</div>
+          <div id="subBomba" class="card-sub">En espera</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div>
+          <div class="card-header">
+            <span class="card-title">Seguridad PIR</span>
+            <span class="pin-tag">GPIO 26</span>
+          </div>
+          <div id="valPir" class="card-value">Despejado</div>
+          <div id="subPir" class="card-sub">Sin presencia detectada</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" style="margin-bottom: 20px;">
+      <div class="card-header">
+        <span class="card-title">Indicadores Visuales y Sonoros</span>
+        <span class="pin-tag">GPIO 2 • 18 • 32 • 4</span>
+      </div>
+      <div class="leds-row">
+        <div id="ledVerde" class="led-pill active-green"><span class="dot"></span> LED Verde (GPIO 18): ENCENDIDO</div>
+        <div id="ledRojo" class="led-pill"><span class="dot"></span> LED Rojo (GPIO 2): APAGADO</div>
+        <div id="ledAmarillo" class="led-pill"><span class="dot"></span> LED PIR (GPIO 32): APAGADO</div>
+        <div id="buzzerPill" class="led-pill"><span class="dot"></span> Buzzer (GPIO 4): SILENCIO</div>
+      </div>
+    </section>
+
+    <section class="control-panel">
+      <div class="control-top">
+        <h3>Panel de Prueba en Vivo / Conexión ESP-32S</h3>
+        <div class="btn-group">
+          <button onclick="setEscenario('normal')">Estado Normal</button>
+          <button onclick="setEscenario('vacio')">Tanque Vacío (≥14 cm)</button>
+          <button onclick="setEscenario('limite')">Agua al Límite (≥1500)</button>
+          <button onclick="togglePir()">Alternar PIR</button>
+          <button class="primary" onclick="intentarConexionESP32()">Conectar ESP32</button>
+        </div>
+      </div>
+
+      <div class="sliders">
+        <div class="slider-box">
+          <label>
+            <span>Distancia HC-SR04 (cm)</span>
+            <strong id="lblSliderDist">8.5 cm</strong>
+          </label>
+          <input id="sliderDist" type="range" min="2" max="25" step="0.5" value="8.5" oninput="actualizarDesdeSliders()" />
+        </div>
+
+        <div class="slider-box">
+          <label>
+            <span>Lectura Agua HW-038 (0–4095)</span>
+            <strong id="lblSliderAgua">420</strong>
+          </label>
+          <input id="sliderAgua" type="range" min="0" max="4095" step="10" value="420" oninput="actualizarDesdeSliders()" />
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      Proyecto Integrador EcoRiego — Universidad Técnica de Machala (UTMACH)
+    </footer>
+  </div>
+
+  <script>
+    const ESP32_ENDPOINT = "/datos";
+    let modoESP32 = false;
+    let simState = {
+      distancia: 8.5,
+      agua_raw: 420,
+      pir: false
+    };
+
+    function renderizarInterfaz(distancia, aguaRaw, pirActivo) {
+      const aguaAlLimite = aguaRaw >= 1500;
+      const tanqueVacio = distancia >= 14.0;
+      const bombaActiva = !aguaAlLimite && tanqueVacio;
+
+      document.getElementById("valDist").textContent = distancia.toFixed(1) + " cm";
+      const pct = Math.max(5, Math.min(100, Math.round(((25 - distancia) / 23) * 100)));
+      const bar = document.getElementById("barDist");
+      bar.style.width = pct + "%";
+
+      if (tanqueVacio) {
+        document.getElementById("valDist").className = "card-value danger";
+        document.getElementById("subDist").textContent = "Tanque vacío (≥ 14.0 cm)";
+        bar.style.background = "var(--danger)";
+      } else {
+        document.getElementById("valDist").className = "card-value ok";
+        document.getElementById("subDist").textContent = "Nivel óptimo (< 14.0 cm)";
+        bar.style.background = "var(--accent)";
+      }
+
+      document.getElementById("valAgua").textContent = aguaRaw;
+      if (aguaAlLimite) {
+        document.getElementById("valAgua").className = "card-value danger";
+        document.getElementById("subAgua").textContent = "AGUA AL LÍMITE (≥ 1500)";
+      } else {
+        document.getElementById("valAgua").className = "card-value ok";
+        document.getElementById("subAgua").textContent = "Normal (< 1500)";
+      }
+
+      const elBomba = document.getElementById("valBomba");
+      elBomba.textContent = bombaActiva ? "ENCENDIDA" : "APAGADA";
+      elBomba.className = "card-value " + (bombaActiva ? "ok" : "");
+      document.getElementById("subBomba").textContent = aguaAlLimite
+        ? "Bloqueada por límite de agua"
+        : (bombaActiva ? "Llenando tanque activamente" : "En espera");
+
+      const elPir = document.getElementById("valPir");
+      elPir.textContent = pirActivo ? "MOVIMIENTO" : "Despejado";
+      elPir.className = "card-value " + (pirActivo ? "warn" : "");
+      document.getElementById("subPir").textContent = pirActivo
+        ? "Presencia detectada en perímetro"
+        : "Sin presencia detectada";
+
+      const ledVerde = document.getElementById("ledVerde");
+      const ledRojo = document.getElementById("ledRojo");
+      const ledAmarillo = document.getElementById("ledAmarillo");
+      const buzzer = document.getElementById("buzzerPill");
+
+      const verdeOn = !aguaAlLimite && !tanqueVacio;
+      const rojoOn = !aguaAlLimite && tanqueVacio;
+
+      ledVerde.className = "led-pill" + (verdeOn ? " active-green" : "");
+      ledVerde.innerHTML = `<span class="dot"></span> LED Verde (GPIO 18): ${verdeOn ? "ENCENDIDO" : "APAGADO"}`;
+
+      ledRojo.className = "led-pill" + (rojoOn ? " active-red" : "");
+      ledRojo.innerHTML = `<span class="dot"></span> LED Rojo (GPIO 2): ${rojoOn ? "FIJO" : "APAGADO"}`;
+
+      ledAmarillo.className = "led-pill" + (pirActivo ? " active-yellow" : "");
+      ledAmarillo.innerHTML = `<span class="dot"></span> LED PIR (GPIO 32): ${pirActivo ? "ENCENDIDO" : "APAGADO"}`;
+
+      buzzer.className = "led-pill" + (rojoOn ? " active-red" : "");
+      buzzer.innerHTML = `<span class="dot"></span> Buzzer (GPIO 4): ${rojoOn ? "PIP-PIP-PIP-PIP" : "SILENCIO"}`;
+
+      const l1 = document.getElementById("lcdLine1");
+      const l2 = document.getElementById("lcdLine2");
+      if (aguaAlLimite) {
+        l1.textContent = "AGUA AL LIMITE";
+        l2.textContent = "BOMBA: APAGADA";
+      } else if (tanqueVacio) {
+        l1.textContent = "TANQUE VACIO";
+        l2.textContent = `D:${distancia.toFixed(1)}cm B:ON`;
+      } else {
+        l1.textContent = "ESTADO NORMAL";
+        l2.textContent = `D:${distancia.toFixed(1)}cm B:OFF`;
+      }
+    }
+
+    function actualizarDesdeSliders() {
+      modoESP32 = false;
+      setBadge(false);
+      simState.distancia = parseFloat(document.getElementById("sliderDist").value);
+      simState.agua_raw = parseInt(document.getElementById("sliderAgua").value, 10);
+      document.getElementById("lblSliderDist").textContent = simState.distancia.toFixed(1) + " cm";
+      document.getElementById("lblSliderAgua").textContent = simState.agua_raw;
+      renderizarInterfaz(simState.distancia, simState.agua_raw, simState.pir);
+    }
+
+    function setEscenario(tipo) {
+      if (tipo === "normal") {
+        simState.distancia = 8.5;
+        simState.agua_raw = 420;
+      } else if (tipo === "vacio") {
+        simState.distancia = 16.5;
+        simState.agua_raw = 450;
+      } else if (tipo === "limite") {
+        simState.distancia = 6.0;
+        simState.agua_raw = 2400;
+      }
+      document.getElementById("sliderDist").value = simState.distancia;
+      document.getElementById("sliderAgua").value = simState.agua_raw;
+      actualizarDesdeSliders();
+    }
+
+    function togglePir() {
+      simState.pir = !simState.pir;
+      actualizarDesdeSliders();
+    }
+
+    function setBadge(conectado) {
+      const badge = document.getElementById("connBadge");
+      const text = document.getElementById("connText");
+      if (conectado) {
+        badge.className = "status-badge";
+        text.textContent = "ESP-32S Conectado en Tiempo Real";
+      } else {
+        badge.className = "status-badge offline";
+        text.textContent = "Modo Simulación Local";
+      }
+    }
+
+    async function leerDesdeESP32() {
+      try {
+        const res = await fetch(ESP32_ENDPOINT, { cache: "no-store" });
+        if (!res.ok) throw new Error("Sin respuesta");
+        const data = await res.json();
+        modoESP32 = true;
+        setBadge(true);
+        renderizarInterfaz(
+          Number(data.distancia ?? 8.5),
+          Number(data.agua_raw ?? 0),
+          Boolean(data.pir)
+        );
+      } catch (e) {
+        if (modoESP32) {
+          modoESP32 = false;
+          setBadge(false);
+        }
+      }
+    }
+
+    function intentarConexionESP32() {
+      leerDesdeESP32();
+    }
+
+    actualizarDesdeSliders();
+    leerDesdeESP32();
+    setInterval(() => {
+      leerDesdeESP32();
+    }, 1500);
+  </script>
+</body>
+</html>
