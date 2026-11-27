@@ -324,7 +324,7 @@
       </div>
       <div id="connBadge" class="status-badge offline">
         <span class="dot"></span>
-        <span id="connText">Modo Simulación Local</span>
+        <span id="connText">Esperando datos del ESP-32S...</span>
       </div>
     </header>
 
@@ -403,13 +403,13 @@
 
     <section class="control-panel">
       <div class="control-top">
-        <h3>Panel de Prueba en Vivo / Conexión ESP-32S</h3>
+        <h3>Panel de Prueba Local / Conexión Firebase</h3>
         <div class="btn-group">
           <button onclick="setEscenario('normal')">Estado Normal</button>
           <button onclick="setEscenario('vacio')">Tanque Vacío (≥14 cm)</button>
           <button onclick="setEscenario('limite')">Agua al Límite (≥1500)</button>
           <button onclick="togglePir()">Alternar PIR</button>
-          <button class="primary" onclick="intentarConexionESP32()">Conectar ESP32</button>
+          <button class="primary" onclick="reactivarTiempoReal()">Modo Tiempo Real</button>
         </div>
       </div>
 
@@ -438,8 +438,9 @@
   </div>
 
   <script>
-    const ESP32_ENDPOINT = "/datos";
-    let modoESP32 = false;
+    const FIREBASE_ENDPOINT = "https://ecoriego-tanque-default-rtdb.firebaseio.com/tanque.json";
+    let pausaPorSimulacion = false;
+    let ultimoTimestampESP32 = 0;
     let simState = {
       distancia: 8.5,
       agua_raw: 420,
@@ -524,8 +525,8 @@
     }
 
     function actualizarDesdeSliders() {
-      modoESP32 = false;
-      setBadge(false);
+      pausaPorSimulacion = true;
+      setBadge(false, "Modo Simulación Local");
       simState.distancia = parseFloat(document.getElementById("sliderDist").value);
       simState.agua_raw = parseInt(document.getElementById("sliderAgua").value, 10);
       document.getElementById("lblSliderDist").textContent = simState.distancia.toFixed(1) + " cm";
@@ -554,47 +555,48 @@
       actualizarDesdeSliders();
     }
 
-    function setBadge(conectado) {
+    function reactivarTiempoReal() {
+      pausaPorSimulacion = false;
+      leerDesdeFirebase();
+    }
+
+    function setBadge(conectado, texto) {
       const badge = document.getElementById("connBadge");
       const text = document.getElementById("connText");
       if (conectado) {
         badge.className = "status-badge";
-        text.textContent = "ESP-32S Conectado en Tiempo Real";
+        text.textContent = texto || "ESP-32S Conectado en Tiempo Real";
       } else {
         badge.className = "status-badge offline";
-        text.textContent = "Modo Simulación Local";
+        text.textContent = texto || "Modo Simulación Local";
       }
     }
 
-    async function leerDesdeESP32() {
+    async function leerDesdeFirebase() {
+      if (pausaPorSimulacion) return;
       try {
-        const res = await fetch(ESP32_ENDPOINT, { cache: "no-store" });
+        const res = await fetch(FIREBASE_ENDPOINT, { cache: "no-store" });
         if (!res.ok) throw new Error("Sin respuesta");
         const data = await res.json();
-        modoESP32 = true;
-        setBadge(true);
+        if (!data || data.distancia === undefined) {
+          setBadge(false, "Esperando datos del ESP-32S...");
+          return;
+        }
+        setBadge(true, "ESP-32S Conectado en Tiempo Real");
         renderizarInterfaz(
-          Number(data.distancia ?? 8.5),
+          Number(data.distancia),
           Number(data.agua_raw ?? 0),
           Boolean(data.pir)
         );
       } catch (e) {
-        if (modoESP32) {
-          modoESP32 = false;
-          setBadge(false);
-        }
+        setBadge(false, "Sin conexión a la nube");
       }
     }
 
-    function intentarConexionESP32() {
-      leerDesdeESP32();
-    }
-
-    actualizarDesdeSliders();
-    leerDesdeESP32();
-    setInterval(() => {
-      leerDesdeESP32();
-    }, 1500);
+    renderizarInterfaz(simState.distancia, simState.agua_raw, simState.pir);
+    leerDesdeFirebase();
+    setInterval(leerDesdeFirebase, 1500);
   </script>
 </body>
-</html>
+  </html>
+  
