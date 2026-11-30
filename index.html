@@ -3,602 +3,651 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>EcoRiego | Monitoreo de Tanque y Seguridad</title>
+  <title>EcoRiego IoT — Centro de Control Hidráulico</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #0b132b;
-      --surface: #1c2541;
-      --surface-alt: #253256;
-      --primary: #3a86ff;
-      --accent: #06d6a0;
-      --warning: #ffd166;
-      --danger: #ef476f;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --border: rgba(255, 255, 255, 0.08);
+      --bg-base: #060b14;
+      --bg-panel: rgba(15, 23, 42, 0.72);
+      --bg-panel-solid: #0f172a;
+      --border: rgba(56, 189, 248, 0.16);
+      --border-strong: rgba(56, 189, 248, 0.35);
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #0ea5e9;
+      --accent-glow: rgba(14, 165, 233, 0.35);
+      --ok: #10b981;
+      --warn: #f59e0b;
+      --danger: #ef4444;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      background: linear-gradient(160deg, #0b132b 0%, #111d3a 100%);
-      color: var(--text);
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: var(--bg-base);
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(14, 165, 233, 0.12), transparent 35%),
+        radial-gradient(circle at 85% 80%, rgba(16, 185, 129, 0.08), transparent 40%),
+        linear-gradient(rgba(56, 189, 248, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 28px 28px, 28px 28px;
+      color: var(--text-main);
       min-height: 100vh;
-      padding: 20px 16px 40px;
+      padding: 16px;
     }
 
     .container {
-      max-width: 960px;
+      max-width: 1120px;
       margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
     }
 
-    header {
+    /* TOPBAR */
+    .topbar {
       display: flex;
       flex-wrap: wrap;
-      justify-content: space-between;
       align-items: center;
+      justify-content: space-between;
       gap: 12px;
-      background: var(--surface);
+      background: var(--bg-panel);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 18px 22px;
-      margin-bottom: 20px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+      padding: 14px 18px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #0284c7, #10b981);
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      box-shadow: 0 0 20px var(--accent-glow);
     }
 
     .brand h1 {
-      font-size: 1.45rem;
-      color: var(--accent);
-      letter-spacing: 0.3px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
     }
 
     .brand p {
-      font-size: 0.88rem;
-      color: var(--muted);
-      margin-top: 3px;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      font-family: 'JetBrains Mono', monospace;
     }
 
-    .status-badge {
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .status-pill {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 8px 14px;
+      padding: 6px 12px;
       border-radius: 999px;
-      font-size: 0.85rem;
+      font-size: 0.78rem;
       font-weight: 600;
-      background: rgba(6, 214, 160, 0.14);
-      color: var(--accent);
-      border: 1px solid rgba(6, 214, 160, 0.3);
+      background: rgba(245, 158, 11, 0.14);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      transition: all 0.3s ease;
     }
 
-    .status-badge.offline {
-      background: rgba(255, 209, 102, 0.14);
-      color: var(--warning);
-      border-color: rgba(255, 209, 102, 0.3);
+    .status-pill.online {
+      background: rgba(16, 185, 129, 0.14);
+      color: #34d399;
+      border-color: rgba(16, 185, 129, 0.35);
     }
 
     .dot {
-      width: 9px;
-      height: 9px;
+      width: 8px;
+      height: 8px;
       border-radius: 50%;
       background: currentColor;
+      box-shadow: 0 0 8px currentColor;
+      animation: pulse 1.6s infinite;
     }
 
-    .lcd-wrapper {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px 20px;
-      margin-bottom: 20px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.8); }
     }
 
-    .lcd-info h2 {
-      font-size: 1rem;
-      color: var(--text);
+    .btn-sim {
+      background: rgba(14, 165, 233, 0.14);
+      color: #38bdf8;
+      border: 1px solid rgba(14, 165, 233, 0.35);
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
     }
 
-    .lcd-info p {
-      font-size: 0.84rem;
-      color: var(--muted);
-      margin-top: 4px;
+    .btn-sim:hover, .btn-sim.active {
+      background: #0ea5e9;
+      color: #04101d;
     }
 
-    .lcd-screen {
-      background: #0d47a1;
-      border: 4px solid #1e293b;
-      border-radius: 8px;
-      padding: 10px 16px;
-      font-family: "Courier New", Courier, monospace;
-      font-weight: 700;
-      font-size: 1.05rem;
-      letter-spacing: 1.5px;
-      color: #e0f2fe;
-      text-shadow: 0 0 6px rgba(224, 242, 254, 0.6);
-      min-width: 245px;
-      box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.45);
-    }
-
-    .grid {
+    /* GRID PRINCIPAL */
+    .main-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+      grid-template-columns: 310px 1fr;
       gap: 16px;
-      margin-bottom: 22px;
+    }
+
+    @media (max-width: 840px) {
+      .main-grid { grid-template-columns: 1fr; }
     }
 
     .card {
-      background: var(--surface);
+      background: var(--bg-panel);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       border: 1px solid var(--border);
       border-radius: 16px;
       padding: 18px;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.35);
     }
 
     .card-header {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      margin-bottom: 10px;
+      justify-content: space-between;
+      margin-bottom: 14px;
     }
 
     .card-title {
-      font-size: 0.86rem;
-      color: var(--muted);
-      font-weight: 600;
+      font-size: 0.78rem;
       text-transform: uppercase;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      font-weight: 600;
     }
 
-    .pin-tag {
-      font-size: 0.74rem;
-      background: var(--surface-alt);
-      color: #cbd5e1;
-      padding: 3px 8px;
+    .badge-pin {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      padding: 2px 7px;
       border-radius: 6px;
+      background: rgba(148, 163, 184, 0.12);
+      color: #cbd5e1;
+      border: 1px solid rgba(148, 163, 184, 0.2);
     }
 
-    .card-value {
-      font-size: 1.7rem;
-      font-weight: 700;
-      margin: 6px 0;
+    /* TANQUE VISUAL 3D */
+    .tank-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 8px 0;
     }
 
-    .card-sub {
-      font-size: 0.84rem;
-      color: var(--muted);
-    }
-
-    .progress-bar {
-      width: 100%;
-      height: 10px;
-      background: #0f172a;
-      border-radius: 999px;
+    .tank-vessel {
+      position: relative;
+      width: 170px;
+      height: 230px;
+      border-radius: 22px;
+      border: 3px solid rgba(56, 189, 248, 0.45);
+      background: rgba(2, 6, 23, 0.85);
       overflow: hidden;
-      margin-top: 10px;
+      box-shadow: inset 0 0 25px rgba(0, 0, 0, 0.8), 0 0 25px rgba(14, 165, 233, 0.15);
     }
 
-    .progress-fill {
-      height: 100%;
-      width: 50%;
-      background: var(--accent);
-      transition: width 0.35s ease, background 0.35s ease;
-    }
-
-    .ok { color: var(--accent); }
-    .warn { color: var(--warning); }
-    .danger { color: var(--danger); }
-
-    .leds-row {
+    .tank-marks {
+      position: absolute;
+      right: 8px;
+      top: 12px;
+      bottom: 12px;
       display: flex;
-      gap: 12px;
-      margin-top: 10px;
-      flex-wrap: wrap;
-    }
-
-    .led-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.8rem;
-      padding: 5px 10px;
-      border-radius: 8px;
-      background: #0f172a;
-      color: var(--muted);
-      border: 1px solid var(--border);
-    }
-
-    .led-pill.active-green {
-      color: #4ade80;
-      border-color: rgba(74, 222, 128, 0.4);
-      background: rgba(74, 222, 128, 0.12);
-    }
-
-    .led-pill.active-red {
-      color: #f87171;
-      border-color: rgba(248, 113, 113, 0.4);
-      background: rgba(248, 113, 113, 0.12);
-    }
-
-    .led-pill.active-yellow {
-      color: #facc15;
-      border-color: rgba(250, 204, 21, 0.4);
-      background: rgba(250, 204, 21, 0.12);
-    }
-
-    .control-panel {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 20px;
-    }
-
-    .control-top {
-      display: flex;
-      flex-wrap: wrap;
+      flex-direction: column;
       justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 16px;
+      z-index: 3;
+      pointer-events: none;
     }
 
-    .control-top h3 {
-      font-size: 1.02rem;
-      color: var(--text);
+    .tank-marks span {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.65rem;
+      color: rgba(241, 245, 249, 0.55);
+      background: rgba(2, 6, 23, 0.5);
+      padding: 1px 4px;
+      border-radius: 4px;
     }
 
-    .btn-group {
+    .water-fill {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 68%;
+      background: linear-gradient(180deg, rgba(56, 189, 248, 0.88), rgba(2, 132, 199, 0.95));
+      transition: height 0.8s cubic-bezier(0.22, 1, 0.36, 1), background 0.5s ease;
+      z-index: 1;
+    }
+
+    .water-fill.low {
+      background: linear-gradient(180deg, rgba(239, 68, 68, 0.88), rgba(185, 28, 28, 0.95));
+    }
+
+    .water-fill.mid {
+      background: linear-gradient(180deg, rgba(245, 158, 11, 0.88), rgba(180, 83, 9, 0.95));
+    }
+
+    .water-wave {
+      position: absolute;
+      top: -12px;
+      left: -50%;
+      width: 200%;
+      height: 24px;
+      background: radial-gradient(circle at 50% 100%, transparent 45%, rgba(255, 255, 255, 0.28) 50%, transparent 55%);
+      background-size: 36px 24px;
+      animation: waveMove 2.5s linear infinite;
+    }
+
+    @keyframes waveMove {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(36px); }
+    }
+
+    .tank-readout {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
       display: flex;
-      flex-wrap: wrap;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+    }
+
+    .tank-pct {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 2.1rem;
+      font-weight: 700;
+    }
+
+    .tank-cm {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      color: #e0f2fe;
+    }
+
+    /* COLUMNA DERECHA */
+    .right-col {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* ESPEJO LCD 16x2 */
+    .lcd-bezel {
+      background: #020617;
+      border: 2px solid #1e293b;
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .lcd-screen {
+      background: linear-gradient(180deg, #0369a1, #075985);
+      border: 2px solid #0c4a6e;
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-family: 'JetBrains Mono', monospace;
+      color: #e0f2fe;
+      text-shadow: 0 0 8px rgba(224, 242, 254, 0.7);
+      box-shadow: inset 0 0 18px rgba(2, 6, 23, 0.65);
+      letter-spacing: 0.14em;
+      font-size: 1.05rem;
+      line-height: 1.55;
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    /* TARJETAS DE SENSORES */
+    .sensors-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+    }
+
+    .sensor-box {
+      background: rgba(2, 6, 23, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: border-color 0.3s, transform 0.2s;
+    }
+
+    .sensor-box:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-2px);
+    }
+
+    .sensor-box.alert {
+      border-color: rgba(239, 68, 68, 0.65);
+      background: rgba(127, 29, 29, 0.22);
+    }
+
+    .sensor-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .sensor-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+
+    .sensor-sub {
+      font-size: 0.72rem;
+      color: #38bdf8;
+    }
+
+    /* GRAFICA Y REGISTRO */
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 840px) {
+      .bottom-grid { grid-template-columns: 1fr; }
+    }
+
+    .chart-container {
+      width: 100%;
+      height: 155px;
+      position: relative;
+    }
+
+    svg.telemetry-chart {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .log-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 155px;
+      overflow-y: auto;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
+    }
+
+    .log-item {
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: rgba(2, 6, 23, 0.6);
+      border-left: 3px solid var(--accent);
+      display: flex;
+      justify-content: space-between;
       gap: 8px;
     }
 
-    button {
-      background: var(--surface-alt);
-      color: var(--text);
-      border: 1px solid var(--border);
-      padding: 8px 14px;
-      border-radius: 10px;
-      font-size: 0.84rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    button.primary {
-      background: var(--primary);
-      border-color: transparent;
-    }
-
-    .sliders {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 16px;
-      margin-top: 10px;
-    }
-
-    .slider-box {
-      background: #131c36;
-      padding: 12px 14px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-    }
-
-    .slider-box label {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.85rem;
-      color: #cbd5e1;
-      margin-bottom: 8px;
-    }
-
-    input[type="range"] {
-      width: 100%;
-      accent-color: var(--accent);
-    }
-
-    footer {
-      text-align: center;
-      margin-top: 22px;
-      font-size: 0.8rem;
-      color: var(--muted);
-    }
+    .log-item.warn { border-left-color: var(--warn); }
+    .log-item.danger { border-left-color: var(--danger); }
+    .log-time { color: var(--text-muted); flex-shrink: 0; }
   </style>
 </head>
 <body>
   <div class="container">
-    <header>
+    <!-- BARRA SUPERIOR -->
+    <header class="topbar">
       <div class="brand">
-        <h1>EcoRiego — Monitor de Tanque y Seguridad</h1>
-        <p>ESP-32S • HC-SR04 • HW-038 • PIR • Control de Bomba y Alertas</p>
+        <div class="brand-icon">💧</div>
+        <div>
+          <h1>EcoRiego — Centro de Control Hidráulico</h1>
+          <p>NODO: ESP-32S • FIREBASE RTDB TELEMETRY</p>
+        </div>
       </div>
-      <div id="connBadge" class="status-badge offline">
-        <span class="dot"></span>
-        <span id="connText">Esperando datos del ESP-32S...</span>
+      <div class="controls">
+        <button id="btnSim" class="btn-sim" onclick="toggleSim()">⚡ Modo Demo</button>
+        <div id="connPill" class="status-pill">
+          <span class="dot"></span>
+          <span id="connText">Esperando ESP-32S...</span>
+        </div>
       </div>
     </header>
 
-    <section class="lcd-wrapper">
-      <div class="lcd-info">
-        <h2>Espejo Pantalla LCD 16x2</h2>
-        <p>Refleja exactamente los mensajes de estado del sistema físico</p>
-      </div>
-      <div class="lcd-screen">
-        <div id="lcdLine1">ESTADO NORMAL</div>
-        <div id="lcdLine2">D:8.5cm B:OFF</div>
-      </div>
-    </section>
-
-    <section class="grid">
-      <div class="card">
-        <div>
-          <div class="card-header">
-            <span class="card-title">Distancia Tanque</span>
-            <span class="pin-tag">GPIO 23 / 22</span>
+    <!-- CONTENIDO PRINCIPAL -->
+    <div class="main-grid">
+      <!-- TANQUE 3D -->
+      <section class="card">
+        <div class="card-header">
+          <span class="card-title">Nivel del Reservorio</span>
+          <span class="badge-pin">HC-SR04</span>
+        </div>
+        <div class="tank-wrapper">
+          <div class="tank-vessel">
+            <div class="tank-marks">
+              <span>100%</span>
+              <span>75%</span>
+              <span>50%</span>
+              <span>25%</span>
+              <span>0%</span>
+            </div>
+            <div id="waterFill" class="water-fill" style="height: 0%;">
+              <div class="water-wave"></div>
+            </div>
+            <div class="tank-readout">
+              <div id="tankPct" class="tank-pct">--%</div>
+              <div id="tankCm" class="tank-cm">Dist: -- cm</div>
+            </div>
           </div>
-          <div id="valDist" class="card-value ok">8.5 cm</div>
-          <div id="subDist" class="card-sub">Nivel óptimo (&lt; 14.0 cm)</div>
-        </div>
-        <div class="progress-bar">
-          <div id="barDist" class="progress-fill" style="width: 65%;"></div>
-        </div>
-      </div>
-
-      <div class="card">
-        <div>
-          <div class="card-header">
-            <span class="card-title">Sensor de Agua</span>
-            <span class="pin-tag">GPIO 34</span>
+          <div style="text-align:center; font-size:0.78rem; color:var(--text-muted);">
+            Altura útil calibrada: <strong style="color:#e2e8f0;">30 cm</strong>
           </div>
-          <div id="valAgua" class="card-value ok">420</div>
-          <div id="subAgua" class="card-sub">Por debajo del límite (&lt; 1500)</div>
         </div>
-      </div>
+      </section>
 
-      <div class="card">
-        <div>
+      <!-- DERECHA: LCD + SENSORES -->
+      <div class="right-col">
+        <!-- ESPEJO LCD -->
+        <section class="card">
           <div class="card-header">
-            <span class="card-title">Bomba de Agua</span>
-            <span class="pin-tag">Relé GPIO 25</span>
+            <span class="card-title">Espejo Display LCD 16×2</span>
+            <span class="badge-pin" id="lastUpdate">Sin paquetes</span>
           </div>
-          <div id="valBomba" class="card-value">APAGADA</div>
-          <div id="subBomba" class="card-sub">En espera</div>
-        </div>
-      </div>
-
-      <div class="card">
-        <div>
-          <div class="card-header">
-            <span class="card-title">Seguridad PIR</span>
-            <span class="pin-tag">GPIO 26</span>
+          <div class="lcd-bezel">
+            <div class="lcd-screen" id="lcdLine1">ECORIEGO TANQUE </div>
+            <div class="lcd-screen" style="margin-top:4px;" id="lcdLine2">CONECTANDO WIFI.</div>
           </div>
-          <div id="valPir" class="card-value">Despejado</div>
-          <div id="subPir" class="card-sub">Sin presencia detectada</div>
+        </section>
+
+        <!-- TARJETAS DE SENSORES -->
+        <section class="sensors-grid">
+          <div class="sensor-box" id="boxDist">
+            <div class="sensor-label"><span>Distancia Agua</span><span>HC-SR04</span></div>
+            <div class="sensor-val" id="valDist">-- cm</div>
+            <div class="sensor-sub" id="subDist">Lectura ultrasónica</div>
+          </div>
+
+          <div class="sensor-box" id="boxNivel">
+            <div class="sensor-label"><span>Nivel Límite</span><span>HW-038</span></div>
+            <div class="sensor-val" id="valNivel">--</div>
+            <div class="sensor-sub" id="subNivel">Sensor de contacto</div>
+          </div>
+
+          <div class="sensor-box" id="boxPir">
+            <div class="sensor-label"><span>Perímetro</span><span>PIR</span></div>
+            <div class="sensor-val" id="valPir">DESPEJADO</div>
+            <div class="sensor-sub" id="subPir">Seguridad infrarroja</div>
+          </div>
+
+          <div class="sensor-box" id="boxBomba">
+            <div class="sensor-label"><span>Bomba / Relé</span><span>ACTUADOR</span></div>
+            <div class="sensor-val" id="valBomba">APAGADA</div>
+            <div class="sensor-sub" id="subBomba">Control automático</div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- GRAFICA Y CONSOLA DE EVENTOS -->
+    <div class="bottom-grid">
+      <section class="card">
+        <div class="card-header">
+          <span class="card-title">Historial de Nivel (%) en Tiempo Real</span>
+          <span class="badge-pin">Últimas 20 lecturas</span>
         </div>
-      </div>
-    </section>
-
-    <section class="card" style="margin-bottom: 20px;">
-      <div class="card-header">
-        <span class="card-title">Indicadores Visuales y Sonoros</span>
-        <span class="pin-tag">GPIO 2 • 18 • 32 • 4</span>
-      </div>
-      <div class="leds-row">
-        <div id="ledVerde" class="led-pill active-green"><span class="dot"></span> LED Verde (GPIO 18): ENCENDIDO</div>
-        <div id="ledRojo" class="led-pill"><span class="dot"></span> LED Rojo (GPIO 2): APAGADO</div>
-        <div id="ledAmarillo" class="led-pill"><span class="dot"></span> LED PIR (GPIO 32): APAGADO</div>
-        <div id="buzzerPill" class="led-pill"><span class="dot"></span> Buzzer (GPIO 4): SILENCIO</div>
-      </div>
-    </section>
-
-    <section class="control-panel">
-      <div class="control-top">
-        <h3>Panel de Prueba Local / Conexión Firebase</h3>
-        <div class="btn-group">
-          <button onclick="setEscenario('normal')">Estado Normal</button>
-          <button onclick="setEscenario('vacio')">Tanque Vacío (≥14 cm)</button>
-          <button onclick="setEscenario('limite')">Agua al Límite (≥1500)</button>
-          <button onclick="togglePir()">Alternar PIR</button>
-          <button class="primary" onclick="reactivarTiempoReal()">Modo Tiempo Real</button>
+        <div class="chart-container">
+          <svg id="chartSvg" class="telemetry-chart" viewBox="0 0 500 140" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#0ea5e9" stop-opacity="0.45" />
+                <stop offset="100%" stop-color="#0ea5e9" stop-opacity="0.0" />
+              </linearGradient>
+            </defs>
+            <path id="chartArea" fill="url(#areaGrad)" d="" />
+            <path id="chartLine" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="" />
+          </svg>
         </div>
-      </div>
+      </section>
 
-      <div class="sliders">
-        <div class="slider-box">
-          <label>
-            <span>Distancia HC-SR04 (cm)</span>
-            <strong id="lblSliderDist">8.5 cm</strong>
-          </label>
-          <input id="sliderDist" type="range" min="2" max="25" step="0.5" value="8.5" oninput="actualizarDesdeSliders()" />
+      <section class="card">
+        <div class="card-header">
+          <span class="card-title">Bitácora de Eventos</span>
+          <span class="badge-pin">AUDITORÍA</span>
         </div>
-
-        <div class="slider-box">
-          <label>
-            <span>Lectura Agua HW-038 (0–4095)</span>
-            <strong id="lblSliderAgua">420</strong>
-          </label>
-          <input id="sliderAgua" type="range" min="0" max="4095" step="10" value="420" oninput="actualizarDesdeSliders()" />
-        </div>
-      </div>
-    </section>
-
-    <footer>
-      Proyecto Integrador EcoRiego — Universidad Técnica de Machala (UTMACH)
-    </footer>
+        <ul class="log-list" id="logList">
+          <li class="log-item"><span>Sistema inicializado. Esperando telemetría...</span><span class="log-time">--:--</span></li>
+        </ul>
+      </section>
+    </div>
   </div>
 
   <script>
-    const FIREBASE_ENDPOINT = "https://ecoriego-tanque-default-rtdb.firebaseio.com/tanque.json";
-    let pausaPorSimulacion = false;
-    let ultimoTimestampESP32 = 0;
-    let simState = {
-      distancia: 8.5,
-      agua_raw: 420,
-      pir: false
-    };
+    const FIREBASE_URL = "https://ecoriego-tanque-default-rtdb.firebaseio.com/tanque.json";
+    const MAX_CM = 30; // Altura total del tanque en cm
+    let historyPct = [];
+    let demoMode = false;
+    let lastState = { pir: null, bomba: null, nivel: null };
 
-    function renderizarInterfaz(distancia, aguaRaw, pirActivo) {
-      const aguaAlLimite = aguaRaw >= 1500;
-      const tanqueVacio = distancia >= 14.0;
-      const bombaActiva = !aguaAlLimite && tanqueVacio;
+    function nowTime() {
+      return new Date().toLocaleTimeString('es-EC', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    }
 
-      document.getElementById("valDist").textContent = distancia.toFixed(1) + " cm";
-      const pct = Math.max(5, Math.min(100, Math.round(((25 - distancia) / 23) * 100)));
-      const bar = document.getElementById("barDist");
-      bar.style.width = pct + "%";
+    function addLog(msg, type = 'info') {
+      const list = document.getElementById('logList');
+      const li = document.createElement('li');
+      li.className = `log-item ${type}`;
+      li.innerHTML = `<span>${msg}</span><span class="log-time">${nowTime()}</span>`;
+      list.prepend(li);
+      if (list.children.length > 25) list.removeChild(list.lastChild);
+    }
 
-      if (tanqueVacio) {
-        document.getElementById("valDist").className = "card-value danger";
-        document.getElementById("subDist").textContent = "Tanque vacío (≥ 14.0 cm)";
-        bar.style.background = "var(--danger)";
-      } else {
-        document.getElementById("valDist").className = "card-value ok";
-        document.getElementById("subDist").textContent = "Nivel óptimo (< 14.0 cm)";
-        bar.style.background = "var(--accent)";
+    function updateChart(pct) {
+      historyPct.push(pct);
+      if (historyPct.length > 20) historyPct.shift();
+      if (historyPct.length < 2) return;
+
+      const w = 500, h = 135;
+      const step = w / (historyPct.length - 1);
+      const pts = historyPct.map((val, i) => {
+        const x = i * step;
+        const y = h - (val / 100) * (h - 15) - 5;
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      });
+
+      const lineD = `M ${pts.join(' L ')}`;
+      const areaD = `${lineD} L ${w},${h} L 0,${h} Z`;
+      document.getElementById('chartLine').setAttribute('d', lineD);
+      document.getElementById('chartArea').setAttribute('d', areaD);
+    }
+
+    function renderData(data) {
+      if (!data) return;
+
+      const pill = document.getElementById('connPill');
+      pill.classList.add('online');
+      document.getElementById('connText').textContent = demoMode ? 'Modo Demo Activo' : 'ESP-32S Conectado en Vivo';
+      document.getElementById('lastUpdate').textContent = `Act: ${nowTime()}`;
+
+      // Cálculos de nivel
+      const dist = Number(data.distancia ?? data.dist ?? 15);
+      const clamped = Math.max(0, Math.min(MAX_CM, dist));
+      const pct = Math.round(((MAX_CM - clamped) / MAX_CM) * 100);
+
+      // Tanque animado
+      const fill = document.getElementById('waterFill');
+      fill.style.height = `${pct}%`;
+      fill.classList.remove('low', 'mid');
+      if (pct <= 25) fill.classList.add('low');
+      else if (pct <= 55) fill.classList.add('mid');
+
+      document.getElementById('tankPct').textContent = `${pct}%`;
+      document.getElementById('tankCm').textContent = `Dist: ${dist.toFixed(1)} cm`;
+
+      // Sensores individuales
+      document.getElementById('valDist').textContent = `${dist.toFixed(1)} cm`;
+      document.getElementById('subDist').textContent = pct <= 25 ? 'Nivel crítico bajo' : 'Nivel operativo';
+
+      const nivelOk = Boolean(data.nivel ?? data.hw038 ?? (pct > 20));
+      document.getElementById('valNivel').textContent = nivelOk ? 'ÓPTIMO' : 'BAJO / SECO';
+      document.getElementById('boxNivel').classList.toggle('alert', !nivelOk);
+
+      const pirActivo = Boolean(data.pir ?? data.movimiento ?? false);
+      document.getElementById('valPir').textContent = pirActivo ? 'MOVIMIENTO' : 'DESPEJADO';
+      document.getElementById('boxPir').classList.toggle('alert', pirActivo);
+
+      const bombaOn = Boolean(data.bomba ?? data.rele ?? false);
+      document.getElementById('valBomba').textContent = bombaOn ? 'ENCENDIDA' : 'APAGADA';
+      document.getElementById('subBomba').textContent = bombaOn ? 'Suministrando agua...' : 'En espera';
+
+      // Espejo LCD 16x2
+      const l1 = data.lcd1 || (pirActivo ? 'ALERTA INTRUSO! ' : (nivelOk ? 'ESTADO NORMAL   ' : 'TANQUE VACIO!   '));
+      const l2 = data.lcd2 || `N:${pct}% D:${Math.round(dist)}cm B:${bombaOn ? 'ON' : 'OFF'}`;
+      document.getElementById('lcdLine1').textContent = l1.padEnd(16, ' ').slice(0, 16);
+      document.getElementById('lcdLine2').textContent = l2.padEnd(16, ' ').slice(0, 16);
+
+      // Bitácora inteligente por cambios de estado
+      if (lastState.pir !== pirActivo && pirActivo) addLog('Alerta PIR: Movimiento detectado cerca del tanque', 'danger');
+      if (lastState.bomba !== null && lastState.bomba !== bombaOn) {
+        addLog(bombaOn ? 'Relé activado: Bomba de agua encendida' : 'Relé desactivado: Bomba detenida', 'warn');
       }
-
-      document.getElementById("valAgua").textContent = aguaRaw;
-      if (aguaAlLimite) {
-        document.getElementById("valAgua").className = "card-value danger";
-        document.getElementById("subAgua").textContent = "AGUA AL LÍMITE (≥ 1500)";
-      } else {
-        document.getElementById("valAgua").className = "card-value ok";
-        document.getElementById("subAgua").textContent = "Normal (< 1500)";
+      if (lastState.nivel !== null && lastState.nivel !== nivelOk && !nivelOk) {
+        addLog('Alerta HW-038: Nivel de agua por debajo del límite', 'danger');
       }
+      lastState = { pir: pirActivo, bomba: bombaOn, nivel: nivelOk };
 
-      const elBomba = document.getElementById("valBomba");
-      elBomba.textContent = bombaActiva ? "ENCENDIDA" : "APAGADA";
-      elBomba.className = "card-value " + (bombaActiva ? "ok" : "");
-      document.getElementById("subBomba").textContent = aguaAlLimite
-        ? "Bloqueada por límite de agua"
-        : (bombaActiva ? "Llenando tanque activamente" : "En espera");
-
-      const elPir = document.getElementById("valPir");
-      elPir.textContent = pirActivo ? "MOVIMIENTO" : "Despejado";
-      elPir.className = "card-value " + (pirActivo ? "warn" : "");
-      document.getElementById("subPir").textContent = pirActivo
-        ? "Presencia detectada en perímetro"
-        : "Sin presencia detectada";
-
-      const ledVerde = document.getElementById("ledVerde");
-      const ledRojo = document.getElementById("ledRojo");
-      const ledAmarillo = document.getElementById("ledAmarillo");
-      const buzzer = document.getElementById("buzzerPill");
-
-      const verdeOn = !aguaAlLimite && !tanqueVacio;
-      const rojoOn = !aguaAlLimite && tanqueVacio;
-
-      ledVerde.className = "led-pill" + (verdeOn ? " active-green" : "");
-      ledVerde.innerHTML = `<span class="dot"></span> LED Verde (GPIO 18): ${verdeOn ? "ENCENDIDO" : "APAGADO"}`;
-
-      ledRojo.className = "led-pill" + (rojoOn ? " active-red" : "");
-      ledRojo.innerHTML = `<span class="dot"></span> LED Rojo (GPIO 2): ${rojoOn ? "FIJO" : "APAGADO"}`;
-
-      ledAmarillo.className = "led-pill" + (pirActivo ? " active-yellow" : "");
-      ledAmarillo.innerHTML = `<span class="dot"></span> LED PIR (GPIO 32): ${pirActivo ? "ENCENDIDO" : "APAGADO"}`;
-
-      buzzer.className = "led-pill" + (rojoOn ? " active-red" : "");
-      buzzer.innerHTML = `<span class="dot"></span> Buzzer (GPIO 4): ${rojoOn ? "PIP-PIP-PIP-PIP" : "SILENCIO"}`;
-
-      const l1 = document.getElementById("lcdLine1");
-      const l2 = document.getElementById("lcdLine2");
-      if (aguaAlLimite) {
-        l1.textContent = "AGUA AL LIMITE";
-        l2.textContent = "BOMBA: APAGADA";
-      } else if (tanqueVacio) {
-        l1.textContent = "TANQUE VACIO";
-        l2.textContent = `D:${distancia.toFixed(1)}cm B:ON`;
-      } else {
-        l1.textContent = "ESTADO NORMAL";
-        l2.textContent = `D:${distancia.toFixed(1)}cm B:OFF`;
-      }
+      updateChart(pct);
     }
 
-    function actualizarDesdeSliders() {
-      pausaPorSimulacion = true;
-      setBadge(false, "Modo Simulación Local");
-      simState.distancia = parseFloat(document.getElementById("sliderDist").value);
-      simState.agua_raw = parseInt(document.getElementById("sliderAgua").value, 10);
-      document.getElementById("lblSliderDist").textContent = simState.distancia.toFixed(1) + " cm";
-      document.getElementById("lblSliderAgua").textContent = simState.agua_raw;
-      renderizarInterfaz(simState.distancia, simState.agua_raw, simState.pir);
-    }
-
-    function setEscenario(tipo) {
-      if (tipo === "normal") {
-        simState.distancia = 8.5;
-        simState.agua_raw = 420;
-      } else if (tipo === "vacio") {
-        simState.distancia = 16.5;
-        simState.agua_raw = 450;
-      } else if (tipo === "limite") {
-        simState.distancia = 6.0;
-        simState.agua_raw = 2400;
-      }
-      document.getElementById("sliderDist").value = simState.distancia;
-      document.getElementById("sliderAgua").value = simState.agua_raw;
-      actualizarDesdeSliders();
-    }
-
-    function togglePir() {
-      simState.pir = !simState.pir;
-      actualizarDesdeSliders();
-    }
-
-    function reactivarTiempoReal() {
-      pausaPorSimulacion = false;
-      leerDesdeFirebase();
-    }
-
-    function setBadge(conectado, texto) {
-      const badge = document.getElementById("connBadge");
-      const text = document.getElementById("connText");
-      if (conectado) {
-        badge.className = "status-badge";
-        text.textContent = texto || "ESP-32S Conectado en Tiempo Real";
-      } else {
-        badge.className = "status-badge offline";
-        text.textContent = texto || "Modo Simulación Local";
-      }
-    }
-
-    async function leerDesdeFirebase() {
-      if (pausaPorSimulacion) return;
-      try {
-        const res = await fetch(FIREBASE_ENDPOINT, { cache: "no-store" });
-        if (!res.ok) throw new Error("Sin respuesta");
-        const data = await res.json();
-        if (!data || data.distancia === undefined) {
-          setBadge(false, "Esperando datos del ESP-32S...");
-          return;
-        }
-        setBadge(true, "ESP-32S Conectado en Tiempo Real");
-        renderizarInterfaz(
-          Number(data.distancia),
-          Number(data.agua_raw ?? 0),
-          Boolean(data.pir)
-        );
-      } catch (e) {
-        setBadge(false, "Sin conexión a la nube");
-      }
-    }
-
-    renderizarInterfaz(simState.distancia, simState.agua_raw, simState.pir);
-    leerDesdeFirebase();
-    setInterval(leerDesdeFirebase, 1500);
-  </script>
-</body>
-  </html>
-  
-
-  
+    async function fetchFirebase() {
+      if (demoMode) {
+        const simDist = 6 + Math.sin(Date.now() / 3500) * 5 + Math.random() * 1.5;
+        r
