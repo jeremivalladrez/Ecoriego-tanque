@@ -3,548 +3,610 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>EcoRiego IoT — Centro de Control Hidráulico</title>
+  <title>AgroSense 3D — Estación Inteligente de Riego y Telemetría</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Orbitron:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <style>
     :root {
-      --bg-base: #060b14;
-      --bg-panel: rgba(15, 23, 42, 0.72);
-      --bg-panel-solid: #0f172a;
-      --border: rgba(56, 189, 248, 0.16);
-      --border-strong: rgba(56, 189, 248, 0.35);
-      --text-main: #f1f5f9;
-      --text-muted: #94a3b8;
-      --accent: #0ea5e9;
-      --accent-glow: rgba(14, 165, 233, 0.35);
-      --ok: #10b981;
-      --warn: #f59e0b;
-      --danger: #ef4444;
+      --bg-void: #03080c;
+      --glass: rgba(8, 20, 28, 0.78);
+      --glass-strong: rgba(5, 14, 20, 0.9);
+      --border-emerald: rgba(16, 185, 129, 0.28);
+      --border-cyan: rgba(6, 182, 212, 0.32);
+      --emerald: #10b981;
+      --lime: #84cc16;
+      --cyan: #06b6d4;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --text: #f0fdf4;
+      --muted: #94a3b8;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       font-family: 'Inter', system-ui, sans-serif;
-      background-color: var(--bg-base);
+      background-color: var(--bg-void);
       background-image:
-        radial-gradient(circle at 15% 15%, rgba(14, 165, 233, 0.12), transparent 35%),
-        radial-gradient(circle at 85% 80%, rgba(16, 185, 129, 0.08), transparent 40%),
-        linear-gradient(rgba(56, 189, 248, 0.03) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(56, 189, 248, 0.03) 1px, transparent 1px);
-      background-size: 100% 100%, 100% 100%, 28px 28px, 28px 28px;
-      color: var(--text-main);
+        radial-gradient(circle at 15% 12%, rgba(16, 185, 129, 0.16), transparent 40%),
+        radial-gradient(circle at 85% 20%, rgba(6, 182, 212, 0.15), transparent 40%),
+        linear-gradient(rgba(16, 185, 129, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(6, 182, 212, 0.035) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 30px 30px, 30px 30px;
+      color: var(--text);
       min-height: 100vh;
-      padding: 16px;
+      padding: 14px;
     }
 
-    .container {
-      max-width: 1120px;
+    .shell {
+      max-width: 1220px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 14px;
     }
 
-    /* TOPBAR */
+    /* TOPBAR AGROSENSE */
     .topbar {
+      position: relative;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      background: var(--bg-panel);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 14px 18px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      background: var(--glass-strong);
+      border: 1px solid var(--border-emerald);
+      border-radius: 18px;
+      padding: 13px 18px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(110, 231, 183, 0.25);
+      overflow: hidden;
+    }
+
+    .topbar::after {
+      content: "";
+      position: absolute;
+      bottom: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, transparent, var(--emerald), var(--cyan), var(--lime), transparent);
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 13px;
     }
 
-    .brand-icon {
-      width: 42px;
-      height: 42px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, #0284c7, #10b981);
+    .logo-wrap {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: linear-gradient(145deg, rgba(16, 185, 129, 0.22), rgba(6, 182, 212, 0.22));
+      border: 1px solid rgba(52, 211, 153, 0.45);
       display: grid;
       place-items: center;
-      font-size: 20px;
-      box-shadow: 0 0 20px var(--accent-glow);
+      box-shadow: 0 0 24px rgba(16, 185, 129, 0.28);
+      flex-shrink: 0;
     }
 
-    .brand h1 {
-      font-size: 1.05rem;
-      font-weight: 700;
-      letter-spacing: -0.01em;
+    .brand-name {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.2rem;
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      background: linear-gradient(90deg, #ffffff, #6ee7b7, #38bdf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
 
-    .brand p {
-      font-size: 0.76rem;
-      color: var(--text-muted);
+    .brand-tag {
       font-family: 'JetBrains Mono', monospace;
+      font-size: 0.71rem;
+      color: #86efac;
+      margin-top: 2px;
     }
 
-    .controls {
+    .top-controls {
       display: flex;
       align-items: center;
       gap: 10px;
       flex-wrap: wrap;
     }
 
-    .status-pill {
+    .btn-3d {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 10px;
+      background: rgba(6, 182, 212, 0.14);
+      color: #67e8f9;
+      border: 1px solid rgba(6, 182, 212, 0.42);
+      cursor: pointer;
+      transition: 0.25s;
+    }
+
+    .btn-3d:hover, .btn-3d.active {
+      background: linear-gradient(135deg, #10b981, #06b6d4);
+      color: #02120c;
+      border-color: transparent;
+      box-shadow: 0 0 20px rgba(16, 185, 129, 0.4);
+    }
+
+    .status-badge {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 6px 12px;
+      padding: 7px 14px;
       border-radius: 999px;
-      font-size: 0.78rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
       font-weight: 600;
       background: rgba(245, 158, 11, 0.14);
-      color: #fbbf24;
-      border: 1px solid rgba(245, 158, 11, 0.35);
-      transition: all 0.3s ease;
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.42);
     }
 
-    .status-pill.online {
-      background: rgba(16, 185, 129, 0.14);
-      color: #34d399;
-      border-color: rgba(16, 185, 129, 0.35);
+    .status-badge.online {
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+      border-color: rgba(16, 185, 129, 0.5);
+      box-shadow: 0 0 18px rgba(16, 185, 129, 0.22);
     }
 
     .dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
+      width: 8px; height: 8px; border-radius: 50%;
       background: currentColor;
       box-shadow: 0 0 8px currentColor;
-      animation: pulse 1.6s infinite;
+      animation: pulse 1.5s infinite;
     }
 
     @keyframes pulse {
       0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.4; transform: scale(0.8); }
+      50% { opacity: 0.35; transform: scale(0.75); }
     }
 
-    .btn-sim {
-      background: rgba(14, 165, 233, 0.14);
-      color: #38bdf8;
-      border: 1px solid rgba(14, 165, 233, 0.35);
-      padding: 6px 12px;
-      border-radius: 10px;
-      font-size: 0.78rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: 0.2s;
-    }
-
-    .btn-sim:hover, .btn-sim.active {
-      background: #0ea5e9;
-      color: #04101d;
-    }
-
-    /* GRID PRINCIPAL */
-    .main-grid {
+    /* GRID PRINCIPAL: VISOR 3D + TELEMETRÍA */
+    .hero-grid {
       display: grid;
-      grid-template-columns: 310px 1fr;
-      gap: 16px;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 14px;
     }
 
-    @media (max-width: 840px) {
-      .main-grid { grid-template-columns: 1fr; }
+    @media (max-width: 920px) {
+      .hero-grid { grid-template-columns: 1fr; }
     }
 
-    .card {
-      background: var(--bg-panel);
+    .panel {
+      position: relative;
+      background: var(--glass);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 18px;
-      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.35);
+      border: 1px solid var(--border-cyan);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
     }
 
-    .card-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 14px;
-    }
-
-    .card-title {
-      font-size: 0.78rem;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--text-muted);
-      font-weight: 600;
-    }
-
-    .badge-pin {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.7rem;
-      padding: 2px 7px;
-      border-radius: 6px;
-      background: rgba(148, 163, 184, 0.12);
-      color: #cbd5e1;
-      border: 1px solid rgba(148, 163, 184, 0.2);
-    }
-
-    /* TANQUE VISUAL 3D */
-    .tank-wrapper {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 14px;
-      padding: 8px 0;
-    }
-
-    .tank-vessel {
-      position: relative;
-      width: 170px;
-      height: 230px;
-      border-radius: 22px;
-      border: 3px solid rgba(56, 189, 248, 0.45);
-      background: rgba(2, 6, 23, 0.85);
-      overflow: hidden;
-      box-shadow: inset 0 0 25px rgba(0, 0, 0, 0.8), 0 0 25px rgba(14, 165, 233, 0.15);
-    }
-
-    .tank-marks {
+    .panel::before {
+      content: "";
       position: absolute;
-      right: 8px;
-      top: 12px;
-      bottom: 12px;
+      top: 0; left: 18px;
+      width: 54px; height: 2px;
+      background: var(--emerald);
+      box-shadow: 0 0 10px var(--emerald);
+    }
+
+    .panel-head {
       display: flex;
-      flex-direction: column;
+      align-items: center;
       justify-content: space-between;
-      z-index: 3;
+      margin-bottom: 12px;
+      gap: 8px;
+    }
+
+    .panel-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.76rem;
+      letter-spacing: 0.08em;
+      color: #a7f3d0;
+      text-transform: uppercase;
+    }
+
+    .tag-mono {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.68rem;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(16, 185, 129, 0.14);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    /* CONTENEDOR 3D WEBGL */
+    .viewport-3d {
+      position: relative;
+      width: 100%;
+      height: 360px;
+      border-radius: 14px;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 35%, #0a222d, #03090f 80%);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      touch-action: none;
+    }
+
+    #threeCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .hud-overlay-tl {
+      position: absolute;
+      top: 12px; left: 12px;
+      background: rgba(3, 10, 16, 0.78);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: 10px;
+      padding: 8px 12px;
       pointer-events: none;
     }
 
-    .tank-marks span {
+    .hud-overlay-tl .big-pct {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.1;
+    }
+
+    .hud-overlay-tl .sub-vol {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 0.65rem;
-      color: rgba(241, 245, 249, 0.55);
-      background: rgba(2, 6, 23, 0.5);
-      padding: 1px 4px;
-      border-radius: 4px;
+      font-size: 0.72rem;
+      color: #6ee7b7;
+      margin-top: 2px;
     }
 
-    .water-fill {
+    .hud-overlay-br {
       position: absolute;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      height: 68%;
-      background: linear-gradient(180deg, rgba(56, 189, 248, 0.88), rgba(2, 132, 199, 0.95));
-      transition: height 0.8s cubic-bezier(0.22, 1, 0.36, 1), background 0.5s ease;
-      z-index: 1;
+      bottom: 10px; right: 12px;
+      background: rgba(3, 10, 16, 0.72);
+      border: 1px solid rgba(6, 182, 212, 0.3);
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.66rem;
+      color: #67e8f9;
+      pointer-events: none;
     }
 
-    .water-fill.low {
-      background: linear-gradient(180deg, rgba(239, 68, 68, 0.88), rgba(185, 28, 28, 0.95));
+    /* COLUMNA DERECHA */
+    .right-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
     }
 
-    .water-fill.mid {
-      background: linear-gradient(180deg, rgba(245, 158, 11, 0.88), rgba(180, 83, 9, 0.95));
+    /* LCD + RADAR */
+    .lcd-radar {
+      display: grid;
+      grid-template-columns: 1fr 145px;
+      gap: 12px;
     }
 
-    .water-wave {
-      position: absolute;
-      top: -12px;
-      left: -50%;
-      width: 200%;
-      height: 24px;
-      background: radial-gradient(circle at 50% 100%, transparent 45%, rgba(255, 255, 255, 0.28) 50%, transparent 55%);
-      background-size: 36px 24px;
-      animation: waveMove 2.5s linear infinite;
+    @media (max-width: 540px) {
+      .lcd-radar { grid-template-columns: 1fr; }
     }
 
-    @keyframes waveMove {
-      0% { transform: translateX(0); }
-      100% { transform: translateX(36px); }
+    .lcd-frame {
+      background: #02070c;
+      border: 1.5px solid #13313d;
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 6px;
     }
 
-    .tank-readout {
-      position: absolute;
-      inset: 0;
-      z-index: 2;
+    .lcd-line {
+      background: linear-gradient(180deg, #065f46, #047857);
+      border: 1.5px solid #10b981;
+      border-radius: 7px;
+      padding: 9px 12px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: #ecfdf5;
+      text-shadow: 0 0 8px rgba(167, 243, 208, 0.85);
+      letter-spacing: 0.13em;
+      white-space: pre;
+      overflow-x: auto;
+    }
+
+    .radar-card {
+      background: rgba(2, 10, 16, 0.85);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      border-radius: 12px;
+      padding: 10px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
-    }
-
-    .tank-pct {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 2.1rem;
-      font-weight: 700;
-    }
-
-    .tank-cm {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.82rem;
-      color: #e0f2fe;
-    }
-
-    /* COLUMNA DERECHA */
-    .right-col {
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-
-    /* ESPEJO LCD 16x2 */
-    .lcd-bezel {
-      background: #020617;
-      border: 2px solid #1e293b;
-      border-radius: 12px;
-      padding: 12px;
-    }
-
-    .lcd-screen {
-      background: linear-gradient(180deg, #0369a1, #075985);
-      border: 2px solid #0c4a6e;
-      border-radius: 8px;
-      padding: 12px 16px;
-      font-family: 'JetBrains Mono', monospace;
-      color: #e0f2fe;
-      text-shadow: 0 0 8px rgba(224, 242, 254, 0.7);
-      box-shadow: inset 0 0 18px rgba(2, 6, 23, 0.65);
-      letter-spacing: 0.14em;
-      font-size: 1.05rem;
-      line-height: 1.55;
-      overflow-x: auto;
-      white-space: pre;
-    }
-
-    /* TARJETAS DE SENSORES */
-    .sensors-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
-      gap: 12px;
-    }
-
-    .sensor-box {
-      background: rgba(2, 6, 23, 0.55);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
       gap: 6px;
-      transition: border-color 0.3s, transform 0.2s;
     }
 
-    .sensor-box:hover {
-      border-color: var(--border-strong);
+    .radar-ring {
+      position: relative;
+      width: 72px; height: 72px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(16, 185, 129, 0.55);
+      background: repeating-radial-gradient(circle, transparent 0, transparent 15px, rgba(16, 185, 129, 0.2) 16px);
+      overflow: hidden;
+    }
+
+    .radar-beam {
+      position: absolute; inset: 0;
+      background: conic-gradient(from 0deg, rgba(16, 185, 129, 0.6), transparent 55%);
+      animation: spinBeam 2.4s linear infinite;
+    }
+
+    .radar-card.alert .radar-ring {
+      border-color: rgba(239, 68, 68, 0.9);
+      box-shadow: 0 0 18px rgba(239, 68, 68, 0.5);
+    }
+
+    .radar-card.alert .radar-beam {
+      background: conic-gradient(from 0deg, rgba(239, 68, 68, 0.8), transparent 55%);
+      animation-duration: 0.85s;
+    }
+
+    @keyframes spinBeam { 100% { transform: rotate(360deg); } }
+
+    .radar-lbl {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.66rem;
+      font-weight: 700;
+      color: #6ee7b7;
+    }
+
+    .radar-card.alert .radar-lbl { color: #fca5a5; }
+
+    /* 4 TARJETAS DE SENSORES */
+    .sensors-4 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .s-card {
+      background: rgba(3, 12, 18, 0.76);
+      border: 1px solid rgba(6, 182, 212, 0.22);
+      border-radius: 12px;
+      padding: 12px 14px;
+      transition: 0.25s;
+    }
+
+    .s-card:hover {
+      border-color: var(--emerald);
       transform: translateY(-2px);
     }
 
-    .sensor-box.alert {
-      border-color: rgba(239, 68, 68, 0.65);
-      background: rgba(127, 29, 29, 0.22);
+    .s-card.danger {
+      border-color: rgba(239, 68, 68, 0.8);
+      background: rgba(127, 29, 29, 0.28);
     }
 
-    .sensor-label {
-      font-size: 0.75rem;
-      color: var(--text-muted);
+    .s-card.pump-on {
+      border-color: rgba(16, 185, 129, 0.8);
+      background: rgba(6, 78, 59, 0.3);
+    }
+
+    .s-top {
       display: flex;
       justify-content: space-between;
-    }
-
-    .sensor-val {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 1.35rem;
-      font-weight: 700;
-      color: #f8fafc;
-    }
-
-    .sensor-sub {
       font-size: 0.72rem;
-      color: #38bdf8;
+      color: var(--muted);
+      margin-bottom: 4px;
     }
 
-    /* GRAFICA Y REGISTRO */
-    .bottom-grid {
+    .s-val {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .s-sub {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.68rem;
+      color: #34d399;
+      margin-top: 3px;
+    }
+
+    /* FILA INFERIOR: GRÁFICA + BITÁCORA */
+    .bottom-row {
       display: grid;
-      grid-template-columns: 1.3fr 1fr;
-      gap: 16px;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 14px;
     }
 
-    @media (max-width: 840px) {
-      .bottom-grid { grid-template-columns: 1fr; }
+    @media (max-width: 920px) {
+      .bottom-row { grid-template-columns: 1fr; }
     }
 
-    .chart-container {
+    .chart-box {
       width: 100%;
-      height: 155px;
-      position: relative;
+      height: 145px;
     }
 
-    svg.telemetry-chart {
+    .chart-box svg {
       width: 100%;
       height: 100%;
       overflow: visible;
     }
 
-    .log-list {
+    .log-feed {
       list-style: none;
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      max-height: 155px;
+      gap: 7px;
+      max-height: 145px;
       overflow-y: auto;
       font-family: 'JetBrains Mono', monospace;
-      font-size: 0.74rem;
+      font-size: 0.71rem;
     }
 
-    .log-item {
-      padding: 7px 10px;
-      border-radius: 8px;
-      background: rgba(2, 6, 23, 0.6);
-      border-left: 3px solid var(--accent);
+    .log-entry {
       display: flex;
       justify-content: space-between;
       gap: 8px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: rgba(2, 10, 16, 0.78);
+      border-left: 3px solid var(--emerald);
     }
 
-    .log-item.warn { border-left-color: var(--warn); }
-    .log-item.danger { border-left-color: var(--danger); }
-    .log-time { color: var(--text-muted); flex-shrink: 0; }
+    .log-entry.warn { border-left-color: var(--amber); }
+    .log-entry.crit { border-left-color: var(--red); }
+    .log-time { color: var(--muted); flex-shrink: 0; }
   </style>
 </head>
 <body>
-  <div class="container">
-    <!-- BARRA SUPERIOR -->
+  <div class="shell">
+    <!-- CABECERA AGROSENSE -->
     <header class="topbar">
       <div class="brand">
-        <div class="brand-icon">💧</div>
+        <div class="logo-wrap" aria-label="Logotipo AgroSense">
+          <!-- Emblema SVG AgroSense: Hoja + Gota + Circuito -->
+          <svg width="32" height="32" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="agLeaf" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#34D399"/>
+                <stop offset="100%" stop-color="#059669"/>
+              </linearGradient>
+              <linearGradient id="agDrop" x1="24" y1="14" x2="46" y2="52" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#38BDF8"/>
+                <stop offset="100%" stop-color="#0284C7"/>
+              </linearGradient>
+            </defs>
+            <path d="M12 46C12 24 28 12 50 12C50 34 38 50 16 50C13.8 50 12 48.2 12 46Z" fill="url(#agLeaf)" fill-opacity="0.9"/>
+            <path d="M36 20C36 20 47 32.5 47 40C47 46.1 42.1 51 36 51C29.9 51 25 46.1 25 40C25 32.5 36 20 36 20Z" fill="url(#agDrop)"/>
+            <path d="M18 44L28 34H35" stroke="#ECFDF5" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="36" cy="34" r="3" fill="#ECFDF5"/>
+          </svg>
+        </div>
         <div>
-          <h1>EcoRiego — Centro de Control Hidráulico</h1>
-          <p>NODO: ESP-32S • FIREBASE RTDB TELEMETRY</p>
+          <div class="brand-name">AGROSENSE 3D</div>
+          <div class="brand-tag">TELEMETRÍA HÍDRICA &amp; SEGURIDAD AGRÍCOLA • ESP-32S</div>
         </div>
       </div>
-      <div class="controls">
-        <button id="btnSim" class="btn-sim" onclick="toggleSim()">⚡ Modo Demo</button>
-        <div id="connPill" class="status-pill">
+
+      <div class="top-controls">
+        <button id="btnDemo" class="btn-3d" onclick="toggleDemo()">⚡ Simular Campo 3D</button>
+        <div id="connBadge" class="status-badge">
           <span class="dot"></span>
-          <span id="connText">Esperando ESP-32S...</span>
+          <span id="connText">Conectando ESP-32S...</span>
         </div>
       </div>
     </header>
 
-    <!-- CONTENIDO PRINCIPAL -->
-    <div class="main-grid">
-      <!-- TANQUE 3D -->
-      <section class="card">
-        <div class="card-header">
-          <span class="card-title">Nivel del Reservorio</span>
-          <span class="badge-pin">HC-SR04</span>
+    <!-- GRID PRINCIPAL: VISOR 3D + TELEMETRÍA -->
+    <div class="hero-grid">
+      <!-- GEMELO DIGITAL 3D INTERACTIVO -->
+      <section class="panel">
+        <div class="panel-head">
+          <span class="panel-title">Gemelo Digital 3D — Reservorio &amp; Parcela</span>
+          <span class="tag-mono">WEBGL INTERACTIVO</span>
         </div>
-        <div class="tank-wrapper">
-          <div class="tank-vessel">
-            <div class="tank-marks">
-              <span>100%</span>
-              <span>75%</span>
-              <span>50%</span>
-              <span>25%</span>
-              <span>0%</span>
-            </div>
-            <div id="waterFill" class="water-fill" style="height: 0%;">
-              <div class="water-wave"></div>
-            </div>
-            <div class="tank-readout">
-              <div id="tankPct" class="tank-pct">--%</div>
-              <div id="tankCm" class="tank-cm">Dist: -- cm</div>
-            </div>
+        <div class="viewport-3d" id="viewport3d">
+          <canvas id="threeCanvas"></canvas>
+          <div class="hud-overlay-tl">
+            <div class="big-pct" id="hudPct">--%</div>
+            <div class="sub-vol" id="hudLiters">--.- L / 20.0 L • Alt: 30 cm</div>
           </div>
-          <div style="text-align:center; font-size:0.78rem; color:var(--text-muted);">
-            Altura útil calibrada: <strong style="color:#e2e8f0;">30 cm</strong>
-          </div>
+          <div class="hud-overlay-br">↻ Arrastra para rotar 3D</div>
         </div>
       </section>
 
-      <!-- DERECHA: LCD + SENSORES -->
-      <div class="right-col">
-        <!-- ESPEJO LCD -->
-        <section class="card">
-          <div class="card-header">
-            <span class="card-title">Espejo Display LCD 16×2</span>
-            <span class="badge-pin" id="lastUpdate">Sin paquetes</span>
+      <!-- COLUMNA DERECHA -->
+      <div class="right-stack">
+        <!-- LCD 16x2 + RADAR PIR -->
+        <section class="panel">
+          <div class="panel-head">
+            <span class="panel-title">Consola LCD 16×2 &amp; Radar Perimetral</span>
+            <span class="tag-mono" id="lastSync">Esperando datos</span>
           </div>
-          <div class="lcd-bezel">
-            <div class="lcd-screen" id="lcdLine1">ECORIEGO TANQUE </div>
-            <div class="lcd-screen" style="margin-top:4px;" id="lcdLine2">CONECTANDO WIFI.</div>
+          <div class="lcd-radar">
+            <div class="lcd-frame">
+              <div class="lcd-line" id="lcd1">AGROSENSE IOT   </div>
+              <div class="lcd-line" id="lcd2">SINCRONIZANDO...</div>
+            </div>
+            <div class="radar-card" id="radarCard">
+              <div class="radar-ring">
+                <div class="radar-beam"></div>
+              </div>
+              <div class="radar-lbl" id="radarLbl">PERÍMETRO OK</div>
+            </div>
           </div>
         </section>
 
-        <!-- TARJETAS DE SENSORES -->
-        <section class="sensors-grid">
-          <div class="sensor-box" id="boxDist">
-            <div class="sensor-label"><span>Distancia Agua</span><span>HC-SR04</span></div>
-            <div class="sensor-val" id="valDist">-- cm</div>
-            <div class="sensor-sub" id="subDist">Lectura ultrasónica</div>
+        <!-- 4 SENSORES / ACTUADORES -->
+        <section class="sensors-4">
+          <div class="s-card" id="cardDist">
+            <div class="s-top"><span>Ultrasónico</span><span>HC-SR04</span></div>
+            <div class="s-val" id="valDist">-- cm</div>
+            <div class="s-sub" id="subDist">Distancia al espejo</div>
           </div>
 
-          <div class="sensor-box" id="boxNivel">
-            <div class="sensor-label"><span>Nivel Límite</span><span>HW-038</span></div>
-            <div class="sensor-val" id="valNivel">--</div>
-            <div class="sensor-sub" id="subNivel">Sensor de contacto</div>
+          <div class="s-card" id="cardHw">
+            <div class="s-top"><span>Nivel Límite</span><span>HW-038</span></div>
+            <div class="s-val" id="valHw">--</div>
+            <div class="s-sub" id="subHw">Sonda de inmersión</div>
           </div>
 
-          <div class="sensor-box" id="boxPir">
-            <div class="sensor-label"><span>Perímetro</span><span>PIR</span></div>
-            <div class="sensor-val" id="valPir">DESPEJADO</div>
-            <div class="sensor-sub" id="subPir">Seguridad infrarroja</div>
+          <div class="s-card" id="cardPir">
+            <div class="s-top"><span>Seguridad</span><span>PIR</span></div>
+            <div class="s-val" id="valPir">SEGURO</div>
+            <div class="s-sub" id="subPir">Caseta de bombeo</div>
           </div>
 
-          <div class="sensor-box" id="boxBomba">
-            <div class="sensor-label"><span>Bomba / Relé</span><span>ACTUADOR</span></div>
-            <div class="sensor-val" id="valBomba">APAGADA</div>
-            <div class="sensor-sub" id="subBomba">Control automático</div>
+          <div class="s-card" id="cardPump">
+            <div class="s-top"><span>Riego / Relé</span><span>BOMBA</span></div>
+            <div class="s-val" id="valPump">STANDBY</div>
+            <div class="s-sub" id="subPump">Suministro en espera</div>
           </div>
         </section>
       </div>
     </div>
 
-    <!-- GRAFICA Y CONSOLA DE EVENTOS -->
-    <div class="bottom-grid">
-      <section class="card">
-        <div class="card-header">
-          <span class="card-title">Historial de Nivel (%) en Tiempo Real</span>
-          <span class="badge-pin">Últimas 20 lecturas</span>
+    <!-- FILA INFERIOR: GRÁFICA + BITÁCORA -->
+    <div class="bottom-row">
+      <section class="panel">
+        <div class="panel-head">
+          <span class="panel-title">Curva de Nivel Hídrico (%)</span>
+          <span class="tag-mono">TIEMPO REAL</span>
         </div>
-        <div class="chart-container">
-          <svg id="chartSvg" class="telemetry-chart" viewBox="0 0 500 140" preserveAspectRatio="none">
+        <div class="chart-box">
+          <svg viewBox="0 0 500 135" preserveAspectRatio="none">
             <defs>
-              <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#0ea5e9" stop-opacity="0.45" />
-                <stop offset="100%" stop-color="#0ea5e9" stop-opacity="0.0" />
+              <linearGradient id="agGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#10b981" stop-opacity="0.52" />
+                <stop offset="100%" stop-color="#06b6d4" stop-opacity="0.0" />
               </linearGradient>
             </defs>
-            <path id="chartArea" fill="url(#areaGrad)" d="" />
-            <path id="chartLine" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="" />
+            <path id="areaPath" fill="url(#agGrad)" d="" />
+            <path id="linePath" fill="none" stroke="#34d399" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="" />
           </svg>
         </div>
       </section>
 
-      <section class="card">
-        <div class="card-header">
-          <span class="card-title">Bitácora de Eventos</span>
-          <span class="badge-pin">AUDITORÍA</span>
+      <section class="panel">
+        <div class="panel-head">
+          <span class="panel-title">Bitácora de Campo AgroSense</span>
+          <span class="tag-mono">EVENTOS</span>
         </div>
-        <ul class="log-list" id="logList">
-          <li class="log-item"><span>Sistema inicializado. Esperando telemetría...</span><span class="log-time">--:--</span></li>
+        <ul class="log-feed" id="logFeed">
+          <li class="log-entry"><span>Estación AgroSense 3D lista. Esperando ESP-32S...</span><span class="log-time">--:--</span></li>
         </ul>
       </section>
     </div>
@@ -552,102 +614,343 @@
 
   <script>
     const FIREBASE_URL = "https://ecoriego-tanque-default-rtdb.firebaseio.com/tanque.json";
-    const MAX_CM = 30; // Altura total del tanque en cm
-    let historyPct = [];
-    let demoMode = false;
-    let lastState = { pir: null, bomba: null, nivel: null };
+    const TANK_CM = 30;
+    const MAX_LITERS = 20.0;
 
-    function nowTime() {
+    let series = [];
+    let isDemo = false;
+    let prev = { pir: null, bomba: null, nivel: null };
+    let targetPct = 0.55;
+    let currentPct = 0.55;
+    let pumpActive = false;
+    let intruderActive = false;
+
+    // --- ESCENA 3D THREE.JS ---
+    const container3d = document.getElementById('viewport3d');
+    const canvas3d = document.getElementById('threeCanvas');
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(42, container3d.clientWidth / container3d.clientHeight, 0.1, 100);
+    camera.position.set(4.6, 3.6, 5.2);
+    camera.lookAt(0, 0.8, 0);
+
+    const renderer = new THREE.WebGLRenderer({ canvas: canvas3d, antialias: true, alpha: true });
+    renderer.setSize(container3d.clientWidth, container3d.clientHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+    // Luces
+    const ambientLight = new THREE.AmbientLight(0xd1fae5, 0.75);
+    scene.add(ambientLight);
+
+    const dirLight = new THREE.DirectionalLight(0xffffff, 1.1);
+    dirLight.position.set(5, 8, 5);
+    scene.add(dirLight);
+
+    const rimLight = new THREE.PointLight(0x10b981, 1.6, 15);
+    rimLight.position.set(-3, 3, -3);
+    scene.add(rimLight);
+
+    const worldGroup = new THREE.Group();
+    scene.add(worldGroup);
+
+    // Base agrícola (Parcela con surcos verdes)
+    const groundGeo = new THREE.CylinderGeometry(3.3, 3.4, 0.22, 48);
+    const groundMat = new THREE.MeshStandardMaterial({ color: 0x0b261d, roughness: 0.85 });
+    const ground = new THREE.Mesh(groundGeo, groundMat);
+    ground.position.y = -0.11;
+    worldGroup.add(ground);
+
+    // Anillo cuadrícula tecnológica
+    const gridHelper = new THREE.PolarGridHelper(3.25, 16, 6, 48, 0x10b981, 0x064e3b);
+    gridHelper.position.y = 0.01;
+    worldGroup.add(gridHelper);
+
+    // Surcos de cultivo y plantas estilizadas alrededor
+    const leafMat = new THREE.MeshStandardMaterial({ color: 0x10b981, emissive: 0x064e3b, roughness: 0.4 });
+    for (let i = 0; i < 10; i++) {
+      const angle = (i / 10) * Math.PI * 2;
+      if (angle > 0.4 && angle < 1.2) continue; // dejar libre frente de tubería
+      const r = 2.35;
+      const plantGroup = new THREE.Group();
+      plantGroup.position.set(Math.cos(angle) * r, 0, Math.sin(angle) * r);
+      const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.06, 0.45, 8), leafMat);
+      stem.position.y = 0.22;
+      plantGroup.add(stem);
+      for (let b = 0; b < 3; b++) {
+        const blade = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.03, 0.12), leafMat);
+        blade.position.set(Math.cos(b * 2.1) * 0.16, 0.44, Math.sin(b * 2.1) * 0.16);
+        blade.rotation.y = b * 2.1;
+        blade.rotation.z = 0.25;
+        plantGroup.add(blade);
+      }
+      worldGroup.add(plantGroup);
+    }
+
+    // Tanque exterior transparente
+    const tankHeight = 2.4;
+    const tankRadius = 0.95;
+    const tankGeo = new THREE.CylinderGeometry(tankRadius, tankRadius, tankHeight, 36, 1, true);
+    const tankMat = new THREE.MeshPhysicalMaterial({
+      color: 0x67e8f9,
+      transparent: true,
+      opacity: 0.22,
+      roughness: 0.15,
+      side: THREE.DoubleSide
+    });
+    const tankMesh = new THREE.Mesh(tankGeo, tankMat);
+    tankMesh.position.y = tankHeight / 2 + 0.02;
+    worldGroup.add(tankMesh);
+
+    // Aros estructurales del tanque
+    const ringMat = new THREE.MeshStandardMaterial({ color: 0x34d399, metalness: 0.6, roughness: 0.3 });
+    [0.05, tankHeight / 2, tankHeight].forEach(h => {
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(tankRadius + 0.02, 0.03, 12, 40), ringMat);
+      ring.rotation.x = Math.PI / 2;
+      ring.position.y = h;
+      worldGroup.add(ring);
+    });
+
+    // Tapa superior con sensor HC-SR04
+    const capMesh = new THREE.Mesh(
+      new THREE.CylinderGeometry(tankRadius + 0.04, tankRadius + 0.04, 0.1, 36),
+      new THREE.MeshStandardMaterial({ color: 0x0f2936, metalness: 0.5, roughness: 0.4 })
+    );
+    capMesh.position.y = tankHeight + 0.06;
+    worldGroup.add(capMesh);
+
+    // Módulo ultrasónico arriba
+    const sensorBox = new THREE.Mesh(
+      new THREE.BoxGeometry(0.45, 0.2, 0.25),
+      new THREE.MeshStandardMaterial({ color: 0x06b6d4, emissive: 0x0284c7 })
+    );
+    sensorBox.position.y = tankHeight + 0.18;
+    worldGroup.add(sensorBox);
+
+    // Columna de agua interna dinámica
+    const waterGeo = new THREE.CylinderGeometry(tankRadius - 0.04, tankRadius - 0.04, tankHeight - 0.08, 36);
+    waterGeo.translate(0, (tankHeight - 0.08) / 2, 0);
+    const waterMat = new THREE.MeshStandardMaterial({
+      color: 0x06b6d4,
+      emissive: 0x0284c7,
+      emissiveIntensity: 0.35,
+      transparent: true,
+      opacity: 0.82,
+      roughness: 0.2
+    });
+    const waterMesh = new THREE.Mesh(waterGeo, waterMat);
+    waterMesh.position.y = 0.04;
+    worldGroup.add(waterMesh);
+
+    // Tubería de riego y módulo de bomba
+    const pumpBox = new THREE.Mesh(
+      new THREE.BoxGeometry(0.55, 0.42, 0.45),
+      new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.7, roughness: 0.3 })
+    );
+    pumpBox.position.set(1.45, 0.22, 0.55);
+    worldGroup.add(pumpBox);
+
+    const pipeMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0369a1, emissiveIntensity: 0.2 });
+    const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.4, 16), pipeMat);
+    pipe.rotation.z = Math.PI / 2;
+    pipe.position.set(2.0, 0.15, 0.55);
+    worldGroup.add(pipe);
+
+    // Domo de alerta PIR
+    const pirDomeMat = new THREE.MeshStandardMaterial({ color: 0x10b981, emissive: 0x10b981, emissiveIntensity: 0.4 });
+    const pirDome = new THREE.Mesh(new THREE.SphereGeometry(0.14, 16, 16), pirDomeMat);
+    pirDome.position.set(1.45, 0.48, 0.55);
+    worldGroup.add(pirDome);
+
+    // Control de rotación táctil / mouse
+    let isDragging = false;
+    let prevX = 0;
+    let autoRotate = true;
+
+    container3d.addEventListener('pointerdown', (e) => {
+      isDragging = true;
+      autoRotate = false;
+      prevX = e.clientX;
+    });
+    window.addEventListener('pointerup', () => { isDragging = false; });
+    window.addEventListener('pointermove', (e) => {
+      if (!isDragging) return;
+      const delta = e.clientX - prevX;
+      prevX = e.clientX;
+      worldGroup.rotation.y += delta * 0.01;
+    });
+
+    window.addEventListener('resize', () => {
+      if (!container3d.clientWidth) return;
+      camera.aspect = container3d.clientWidth / container3d.clientHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(container3d.clientWidth, container3d.clientHeight);
+    });
+
+    function animate3D() {
+      requestAnimationFrame(animate3D);
+      if (autoRotate) worldGroup.rotation.y += 0.0045;
+
+      // Suavizado del nivel de agua 3D
+      currentPct += (targetPct - currentPct) * 0.08;
+      const safeScale = Math.max(0.03, currentPct);
+      waterMesh.scale.y = safeScale;
+
+      // Color del agua según nivel
+      if (currentPct <= 0.25) {
+        waterMat.color.setHex(0xef4444);
+        waterMat.emissive.setHex(0x991b1b);
+      } else if (currentPct <= 0.55) {
+        waterMat.color.setHex(0xf59e0b);
+        waterMat.emissive.setHex(0xb45309);
+      } else {
+        waterMat.color.setHex(0x06b6d4);
+        waterMat.emissive.setHex(0x059669);
+      }
+
+      // Animación bomba y tubería
+      if (pumpActive) {
+        pipeMat.emissiveIntensity = 0.5 + Math.sin(Date.now() * 0.015) * 0.4;
+        pipeMat.color.setHex(0x34d399);
+      } else {
+        pipeMat.emissiveIntensity = 0.1;
+        pipeMat.color.setHex(0x38bdf8);
+      }
+
+      // Animación alerta PIR
+      if (intruderActive) {
+        pirDomeMat.color.setHex(0xef4444);
+        pirDomeMat.emissive.setHex(0xef4444);
+        pirDomeMat.emissiveIntensity = 0.6 + Math.sin(Date.now() * 0.02) * 0.5;
+      } else {
+        pirDomeMat.color.setHex(0x10b981);
+        pirDomeMat.emissive.setHex(0x10b981);
+        pirDomeMat.emissiveIntensity = 0.35;
+      }
+
+      renderer.render(scene, camera);
+    }
+    animate3D();
+
+    // --- TELEMETRÍA FIREBASE ---
+    function nowStr() {
       return new Date().toLocaleTimeString('es-EC', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
     }
 
-    function addLog(msg, type = 'info') {
-      const list = document.getElementById('logList');
+    function addEvent(msg, cls = '') {
+      const feed = document.getElementById('logFeed');
       const li = document.createElement('li');
-      li.className = `log-item ${type}`;
-      li.innerHTML = `<span>${msg}</span><span class="log-time">${nowTime()}</span>`;
-      list.prepend(li);
-      if (list.children.length > 25) list.removeChild(list.lastChild);
+      li.className = `log-entry ${cls}`;
+      li.innerHTML = `<span>${msg}</span><span class="log-time">${nowStr()}</span>`;
+      feed.prepend(li);
+      if (feed.children.length > 25) feed.removeChild(feed.lastChild);
     }
 
     function updateChart(pct) {
-      historyPct.push(pct);
-      if (historyPct.length > 20) historyPct.shift();
-      if (historyPct.length < 2) return;
+      series.push(pct);
+      if (series.length > 22) series.shift();
+      if (series.length < 2) return;
 
-      const w = 500, h = 135;
-      const step = w / (historyPct.length - 1);
-      const pts = historyPct.map((val, i) => {
+      const w = 500, h = 130;
+      const step = w / (series.length - 1);
+      const pts = series.map((v, i) => {
         const x = i * step;
-        const y = h - (val / 100) * (h - 15) - 5;
+        const y = h - (v / 100) * (h - 14) - 5;
         return `${x.toFixed(1)},${y.toFixed(1)}`;
       });
 
-      const lineD = `M ${pts.join(' L ')}`;
-      const areaD = `${lineD} L ${w},${h} L 0,${h} Z`;
-      document.getElementById('chartLine').setAttribute('d', lineD);
-      document.getElementById('chartArea').setAttribute('d', areaD);
+      const dLine = `M ${pts.join(' L ')}`;
+      const dArea = `${dLine} L ${w},${h} L 0,${h} Z`;
+      document.getElementById('linePath').setAttribute('d', dLine);
+      document.getElementById('areaPath').setAttribute('d', dArea);
     }
 
-    function renderData(data) {
-      if (!data) return;
+    function applyTelemetry(d) {
+      if (!d) return;
 
-      const pill = document.getElementById('connPill');
-      pill.classList.add('online');
-      document.getElementById('connText').textContent = demoMode ? 'Modo Demo Activo' : 'ESP-32S Conectado en Vivo';
-      document.getElementById('lastUpdate').textContent = `Act: ${nowTime()}`;
+      const badge = document.getElementById('connBadge');
+      badge.classList.add('online');
+      document.getElementById('connText').textContent = isDemo ? 'SIMULACIÓN 3D ACTIVA' : 'ESP-32S EN LÍNEA';
+      document.getElementById('lastSync').textContent = `Act: ${nowStr()}`;
 
-      // Cálculos de nivel
-      const dist = Number(data.distancia ?? data.dist ?? 15);
-      const clamped = Math.max(0, Math.min(MAX_CM, dist));
-      const pct = Math.round(((MAX_CM - clamped) / MAX_CM) * 100);
+      const dist = Number(d.distancia ?? d.dist ?? 12);
+      const clamped = Math.max(0, Math.min(TANK_CM, dist));
+      const pct = Math.round(((TANK_CM - clamped) / TANK_CM) * 100);
+      const liters = ((pct / 100) * MAX_LITERS).toFixed(1);
 
-      // Tanque animado
-      const fill = document.getElementById('waterFill');
-      fill.style.height = `${pct}%`;
-      fill.classList.remove('low', 'mid');
-      if (pct <= 25) fill.classList.add('low');
-      else if (pct <= 55) fill.classList.add('mid');
+      targetPct = pct / 100;
+      document.getElementById('hudPct').textContent = `${pct}%`;
+      document.getElementById('hudLiters').textContent = `${liters} L / ${MAX_LITERS.toFixed(1)} L • Dist: ${dist.toFixed(1)} cm`;
 
-      document.getElementById('tankPct').textContent = `${pct}%`;
-      document.getElementById('tankCm').textContent = `Dist: ${dist.toFixed(1)} cm`;
-
-      // Sensores individuales
       document.getElementById('valDist').textContent = `${dist.toFixed(1)} cm`;
-      document.getElementById('subDist').textContent = pct <= 25 ? 'Nivel crítico bajo' : 'Nivel operativo';
+      document.getElementById('subDist').textContent = pct <= 25 ? 'Reserva crítica' : 'Lectura ultrasónica OK';
 
-      const nivelOk = Boolean(data.nivel ?? data.hw038 ?? (pct > 20));
-      document.getElementById('valNivel').textContent = nivelOk ? 'ÓPTIMO' : 'BAJO / SECO';
-      document.getElementById('boxNivel').classList.toggle('alert', !nivelOk);
+      const nivelOk = Boolean(d.nivel ?? d.hw038 ?? (pct > 20));
+      document.getElementById('valHw').textContent = nivelOk ? 'ÓPTIMO' : 'BAJO';
+      document.getElementById('subHw').textContent = nivelOk ? 'Sonda sumergida' : 'Nivel mínimo límite';
+      document.getElementById('cardHw').classList.toggle('danger', !nivelOk);
 
-      const pirActivo = Boolean(data.pir ?? data.movimiento ?? false);
-      document.getElementById('valPir').textContent = pirActivo ? 'MOVIMIENTO' : 'DESPEJADO';
-      document.getElementById('boxPir').classList.toggle('alert', pirActivo);
+      const pir = Boolean(d.pir ?? d.movimiento ?? false);
+      intruderActive = pir;
+      document.getElementById('valPir').textContent = pir ? 'ALERTA' : 'SEGURO';
+      document.getElementById('subPir').textContent = pir ? 'Movimiento detectado' : 'Perímetro despejado';
+      document.getElementById('cardPir').classList.toggle('danger', pir);
+      document.getElementById('radarCard').classList.toggle('alert', pir);
+      document.getElementById('radarLbl').textContent = pir ? '¡INTRUSO PIR!' : 'PERÍMETRO OK';
 
-      const bombaOn = Boolean(data.bomba ?? data.rele ?? false);
-      document.getElementById('valBomba').textContent = bombaOn ? 'ENCENDIDA' : 'APAGADA';
-      document.getElementById('subBomba').textContent = bombaOn ? 'Suministrando agua...' : 'En espera';
+      const bomba = Boolean(d.bomba ?? d.rele ?? false);
+      pumpActive = bomba;
+      document.getElementById('valPump').textContent = bomba ? 'REGANDO' : 'STANDBY';
+      document.getElementById('subPump').textContent = bomba ? 'Flujo activo a parcela' : 'Bomba en espera';
+      document.getElementById('cardPump').classList.toggle('pump-on', bomba);
 
-      // Espejo LCD 16x2
-      const l1 = data.lcd1 || (pirActivo ? 'ALERTA INTRUSO! ' : (nivelOk ? 'ESTADO NORMAL   ' : 'TANQUE VACIO!   '));
-      const l2 = data.lcd2 || `N:${pct}% D:${Math.round(dist)}cm B:${bombaOn ? 'ON' : 'OFF'}`;
-      document.getElementById('lcdLine1').textContent = l1.padEnd(16, ' ').slice(0, 16);
-      document.getElementById('lcdLine2').textContent = l2.padEnd(16, ' ').slice(0, 16);
+      const l1 = d.lcd1 || (pir ? 'ALERTA PERIMETRO' : (nivelOk ? 'AGROSENSE OK    ' : 'RESERVA BAJA!   '));
+      const l2 = d.lcd2 || `N:${pct}% ${liters}L B:${bomba ? 'ON' : 'OFF'}`;
+      document.getElementById('lcd1').textContent = l1.padEnd(16, ' ').slice(0, 16);
+      document.getElementById('lcd2').textContent = l2.padEnd(16, ' ').slice(0, 16);
 
-      // Bitácora inteligente por cambios de estado
-      if (lastState.pir !== pirActivo && pirActivo) addLog('Alerta PIR: Movimiento detectado cerca del tanque', 'danger');
-      if (lastState.bomba !== null && lastState.bomba !== bombaOn) {
-        addLog(bombaOn ? 'Relé activado: Bomba de agua encendida' : 'Relé desactivado: Bomba detenida', 'warn');
+      if (prev.pir !== pir && pir) addEvent('Alerta PIR: Movimiento detectado en perímetro', 'crit');
+      if (prev.bomba !== null && prev.bomba !== bomba) {
+        addEvent(bomba ? 'Relé activado: Bomba regando parcela' : 'Relé detenido: Riego finalizado', 'warn');
       }
-      if (lastState.nivel !== null && lastState.nivel !== nivelOk && !nivelOk) {
-        addLog('Alerta HW-038: Nivel de agua por debajo del límite', 'danger');
+      if (prev.nivel !== null && prev.nivel !== nivelOk && !nivelOk) {
+        addEvent('Alerta HW-038: Nivel de agua por debajo del mínimo', 'crit');
       }
-      lastState = { pir: pirActivo, bomba: bombaOn, nivel: nivelOk };
+      prev = { pir, bomba, nivel: nivelOk };
 
       updateChart(pct);
     }
 
-    async function fetchFirebase() {
-      if (demoMode) {
-        const simDist = 6 + Math.sin(Date.now() / 3500) * 5 + Math.random() * 1.5;
-        r
+    async function fetchLoop() {
+      if (isDemo) {
+        const simD = 6 + Math.sin(Date.now() / 3200) * 6 + Math.random() * 1.1;
+        applyTelemetry({
+          distancia: simD,
+          nivel: simD < 22,
+          pir: Math.random() > 0.88,
+          bomba: simD > 11
+        });
+        return;
+      }
+      try {
+        const res = await fetch(FIREBASE_URL, { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data) applyTelemetry(data);
+      } catch (e) {
+        console.warn('Esperando datos...', e);
+      }
+    }
+
+    function toggleDemo() {
+      isDemo = !isDemo;
+      const btn = document.getElementById('btnDemo');
+      btn.classList.toggle('active', isDemo);
+      btn.textContent = isDemo ? '⏹ Detener Demo' : '⚡ Simular Campo 3D';
+      addEvent(isDemo ? 'Simulación 3D de campo activada' : 'Simulación 3D detenida');
+      fetchLoop();
+    }
+
+    setInterval(fetchLoop, 2000);
+    fetchLoop();
+  </script>
+</body>
+</html>
