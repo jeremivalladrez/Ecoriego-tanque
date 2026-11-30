@@ -3,16 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AgroSense — Sistema Inteligente de Monitoreo Hídrico y Seguridad</title>
+  <title>AgroSense — Estación Inteligente de Riego y Telemetría</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Orbitron:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@500;700&family=Orbitron:wght@700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #04090d;
-      --card: rgba(9, 20, 28, 0.84);
-      --border: rgba(16, 185, 129, 0.25);
-      --cyan-b: rgba(6, 182, 212, 0.3);
+      --bg: #03080c;
+      --glass: rgba(8, 20, 28, 0.85);
       --green: #10b981;
       --cyan: #06b6d4;
       --amber: #f59e0b;
@@ -20,187 +18,167 @@
       --text: #f0fdf4;
       --muted: #94a3b8;
     }
-
     * { box-sizing: border-box; margin: 0; padding: 0; }
-
     body {
       font-family: 'Inter', system-ui, sans-serif;
       background: var(--bg);
       background-image:
-        radial-gradient(circle at 12% 10%, rgba(16, 185, 129, 0.14), transparent 38%),
-        radial-gradient(circle at 88% 15%, rgba(6, 182, 212, 0.14), transparent 38%),
-        linear-gradient(rgba(16, 185, 129, 0.035) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(6, 182, 212, 0.035) 1px, transparent 1px);
-      background-size: 100% 100%, 100% 100%, 28px 28px, 28px 28px;
+        radial-gradient(circle at 12% 8%, rgba(16, 185, 129, 0.18), transparent 40%),
+        radial-gradient(circle at 88% 15%, rgba(6, 182, 212, 0.16), transparent 40%),
+        linear-gradient(rgba(16, 185, 129, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(6, 182, 212, 0.04) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 26px 26px, 26px 26px;
       color: var(--text);
-      min-height: 100vh;
       padding: 14px;
+      min-height: 100vh;
     }
-
-    .wrap { max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+    .shell { max-width: 1160px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
 
     /* HEADER */
-    .header {
+    .topbar {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
-      background: rgba(5, 14, 20, 0.92); border: 1px solid var(--border);
-      border-radius: 16px; padding: 14px 18px; position: relative; overflow: hidden;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+      background: linear-gradient(135deg, rgba(7, 22, 30, 0.95), rgba(4, 13, 18, 0.92));
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: 18px; padding: 14px 18px; position: relative; overflow: hidden;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.6), inset 0 1px 0 rgba(110,231,183,0.25);
     }
-    .header::after {
+    .topbar::after {
       content: ""; position: absolute; bottom: 0; left: 0; right: 0; height: 2px;
       background: linear-gradient(90deg, transparent, var(--green), var(--cyan), transparent);
     }
     .brand { display: flex; align-items: center; gap: 12px; }
     .logo {
-      width: 46px; height: 46px; border-radius: 13px;
-      background: linear-gradient(135deg, rgba(16, 185, 129, 0.25), rgba(6, 182, 212, 0.25));
-      border: 1px solid rgba(52, 211, 153, 0.45); display: grid; place-items: center;
-      box-shadow: 0 0 20px rgba(16, 185, 129, 0.25);
+      width: 48px; height: 48px; border-radius: 14px;
+      background: linear-gradient(135deg, rgba(16,185,129,0.25), rgba(6,182,212,0.25));
+      border: 1px solid rgba(52,211,153,0.5); display: grid; place-items: center;
+      box-shadow: 0 0 22px rgba(16,185,129,0.3);
     }
     .brand h1 {
-      font-family: 'Orbitron', sans-serif; font-size: 1.18rem; font-weight: 800; letter-spacing: 0.05em;
+      font-family: 'Orbitron', sans-serif; font-size: 1.25rem; font-weight: 800; letter-spacing: 0.06em;
       background: linear-gradient(90deg, #fff, #6ee7b7, #38bdf8);
       -webkit-background-clip: text; -webkit-text-fill-color: transparent;
     }
     .brand p { font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; color: #86efac; margin-top: 2px; }
 
-    .status-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .conn-pill {
-      display: inline-flex; align-items: center; gap: 8px; padding: 7px 13px; border-radius: 999px;
+    .pill {
+      display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 999px;
       font-family: 'JetBrains Mono', monospace; font-size: 0.73rem; font-weight: 700;
-      background: rgba(239, 68, 68, 0.14); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.45);
-      transition: 0.3s;
+      background: rgba(239,68,68,0.16); color: #fca5a5; border: 1px solid rgba(239,68,68,0.45);
     }
-    .conn-pill.online {
-      background: rgba(16, 185, 129, 0.16); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.5);
-      box-shadow: 0 0 18px rgba(16, 185, 129, 0.22);
-    }
-    .conn-pill.sim {
-      background: rgba(6, 182, 212, 0.16); color: #67e8f9; border-color: rgba(6, 182, 212, 0.5);
-    }
-    .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; box-shadow: 0 0 8px currentColor; animation: pulse 1.5s infinite; }
-    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+    .pill.online { background: rgba(16,185,129,0.18); color: #6ee7b7; border-color: rgba(16,185,129,0.55); box-shadow: 0 0 18px rgba(16,185,129,0.25); }
+    .pill.sim { background: rgba(6,182,212,0.18); color: #67e8f9; border-color: rgba(6,182,212,0.55); }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; box-shadow: 0 0 8px currentColor; animation: blink 1.4s infinite; }
+    @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
 
-    /* BARRA DE PRUEBAS PARA EXPOSICIÓN */
-    .lab-bar {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
-      background: rgba(8, 22, 30, 0.85); border: 1px solid var(--cyan-b); border-radius: 14px; padding: 10px 14px;
+    /* LABORATORIO DE PRUEBAS */
+    .lab {
+      background: var(--glass); border: 1px solid rgba(6,182,212,0.35); border-radius: 16px;
+      padding: 12px 16px; display: flex; flex-direction: column; gap: 10px;
     }
-    .lab-title { font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: #67e8f9; font-weight: 700; }
-    .lab-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+    .lab-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .lab-title { font-family: 'JetBrains Mono', monospace; font-size: 0.74rem; color: #67e8f9; font-weight: 700; }
+    .btns { display: flex; flex-wrap: wrap; gap: 7px; }
     .btn {
-      font-family: 'JetBrains Mono', monospace; font-size: 0.71rem; font-weight: 600;
-      padding: 6px 11px; border-radius: 8px; border: 1px solid rgba(56, 189, 248, 0.35);
-      background: rgba(15, 23, 42, 0.85); color: #e0f2fe; cursor: pointer; transition: 0.2s;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.71rem; font-weight: 700;
+      padding: 7px 12px; border-radius: 9px; border: 1px solid rgba(56,189,248,0.35);
+      background: rgba(15,23,42,0.9); color: #e0f2fe; cursor: pointer; transition: 0.2s;
     }
     .btn:hover { border-color: var(--green); color: #6ee7b7; }
-    .btn.active { background: linear-gradient(135deg, #10b981, #06b6d4); color: #02120c; border-color: transparent; font-weight: 700; }
-    .btn.danger-btn.active { background: var(--red); color: #fff; }
+    .btn.active { background: linear-gradient(135deg, #10b981, #06b6d4); color: #02120c; border-color: transparent; }
+    .btn.danger.active { background: var(--red); color: #fff; }
+    .slider-row { display: flex; align-items: center; gap: 12px; font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: #a7f3d0; }
+    .slider-row input[type=range] { flex: 1; accent-color: #10b981; cursor: pointer; }
 
-    /* CARDS */
+    /* PANELES */
     .card {
-      background: var(--card); border: 1px solid var(--cyan-b); border-radius: 16px; padding: 16px;
-      position: relative; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
+      background: var(--glass); border: 1px solid rgba(6,182,212,0.28); border-radius: 16px;
+      padding: 16px; position: relative; box-shadow: 0 10px 28px rgba(0,0,0,0.45);
     }
     .card::before {
-      content: ""; position: absolute; top: 0; left: 16px; width: 46px; height: 2px;
+      content: ""; position: absolute; top: 0; left: 16px; width: 48px; height: 2px;
       background: var(--green); box-shadow: 0 0 8px var(--green);
     }
-    .card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; }
-    .card-title { font-family: 'Orbitron', sans-serif; font-size: 0.74rem; letter-spacing: 0.08em; color: #a7f3d0; text-transform: uppercase; }
-    .badge { font-family: 'JetBrains Mono', monospace; font-size: 0.67rem; padding: 3px 8px; border-radius: 6px; background: rgba(16, 185, 129, 0.14); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.28); }
+    .c-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .c-title { font-family: 'Orbitron', sans-serif; font-size: 0.75rem; letter-spacing: 0.08em; color: #a7f3d0; text-transform: uppercase; }
+    .tag { font-family: 'JetBrains Mono', monospace; font-size: 0.67rem; padding: 3px 8px; border-radius: 6px; background: rgba(16,185,129,0.14); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.3); }
 
-    /* HERO GRID */
-    .hero { display: grid; grid-template-columns: 310px 1fr; gap: 14px; }
-    @media (max-width: 860px) { .hero { grid-template-columns: 1fr; } }
+    /* GRID PRINCIPAL */
+    .main-grid { display: grid; grid-template-columns: 300px 1fr; gap: 14px; }
+    @media (max-width: 840px) { .main-grid { grid-template-columns: 1fr; } }
 
     /* TANQUE 3D */
-    .tank-stage { display: flex; flex-direction: column; align-items: center; gap: 10px; }
-    .tank-3d {
-      position: relative; width: 178px; height: 235px; border-radius: 26px;
-      border: 2.5px solid rgba(16, 185, 129, 0.55);
-      background: linear-gradient(180deg, rgba(2, 10, 16, 0.94), rgba(5, 22, 30, 0.96));
-      box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.9), 0 0 26px rgba(16, 185, 129, 0.16);
+    .tank-wrap { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+    .tank {
+      position: relative; width: 180px; height: 235px; border-radius: 26px;
+      border: 2.5px solid rgba(16,185,129,0.6);
+      background: linear-gradient(180deg, rgba(2,10,16,0.95), rgba(5,22,30,0.98));
+      box-shadow: inset 0 0 28px rgba(0,0,0,0.9), 0 0 28px rgba(16,185,129,0.18);
       overflow: hidden;
     }
-    .tank-3d::after {
-      content: ""; position: absolute; inset: 0;
-      background: linear-gradient(90deg, rgba(255,255,255,0.07) 0%, transparent 25%, transparent 80%, rgba(255,255,255,0.04) 100%);
-      pointer-events: none; z-index: 4;
-    }
     .ticks { position: absolute; right: 8px; top: 12px; bottom: 12px; display: flex; flex-direction: column; justify-content: space-between; z-index: 3; }
-    .ticks span { font-family: 'JetBrains Mono', monospace; font-size: 0.62rem; color: #d1fae5; background: rgba(2, 10, 16, 0.7); padding: 1px 4px; border-radius: 4px; border-right: 2px solid var(--green); }
+    .ticks span { font-family: 'JetBrains Mono', monospace; font-size: 0.62rem; color: #d1fae5; background: rgba(2,10,16,0.75); padding: 1px 4px; border-radius: 4px; border-right: 2px solid var(--green); }
     .water {
       position: absolute; bottom: 0; left: 0; right: 0; height: 0%;
-      background: linear-gradient(180deg, rgba(6, 182, 212, 0.88), rgba(16, 185, 129, 0.94));
-      transition: height 0.8s cubic-bezier(0.22, 1, 0.36, 1), background 0.4s; z-index: 1;
+      background: linear-gradient(180deg, rgba(6,182,212,0.9), rgba(16,185,129,0.95));
+      transition: height 0.6s cubic-bezier(0.22, 1, 0.36, 1), background 0.4s; z-index: 1;
     }
-    .water.warn { background: linear-gradient(180deg, rgba(245, 158, 11, 0.9), rgba(217, 119, 6, 0.95)); }
-    .water.crit { background: linear-gradient(180deg, rgba(239, 68, 68, 0.92), rgba(185, 28, 28, 0.96)); }
+    .water.warn { background: linear-gradient(180deg, rgba(245,158,11,0.9), rgba(217,119,6,0.96)); }
+    .water.crit { background: linear-gradient(180deg, rgba(239,68,68,0.92), rgba(185,28,28,0.96)); }
     .wave {
       position: absolute; top: -11px; left: -50%; width: 200%; height: 22px;
-      background: radial-gradient(circle at 50% 100%, transparent 44%, rgba(255, 255, 255, 0.35) 50%, transparent 56%);
-      background-size: 34px 22px; animation: wave 2.2s linear infinite;
+      background: radial-gradient(circle at 50% 100%, transparent 44%, rgba(255,255,255,0.38) 50%, transparent 56%);
+      background-size: 34px 22px; animation: wave 2s linear infinite;
     }
     @keyframes wave { 100% { transform: translateX(34px); } }
-    .tank-info { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; text-shadow: 0 2px 12px rgba(0, 0, 0, 0.95); }
-    .tank-pct { font-family: 'Orbitron', sans-serif; font-size: 2rem; font-weight: 800; }
+    .tank-hud { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; text-shadow: 0 2px 12px rgba(0,0,0,0.95); }
+    .tank-pct { font-family: 'Orbitron', sans-serif; font-size: 2.05rem; font-weight: 800; }
     .tank-lit { font-family: 'JetBrains Mono', monospace; font-size: 0.76rem; color: #a7f3d0; margin-top: 2px; }
-    .tank-meta { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; }
-    .meta-box { background: rgba(2, 10, 16, 0.75); border: 1px solid rgba(16, 185, 129, 0.2); border-radius: 8px; padding: 7px; text-align: center; }
-    .meta-box span { display: block; color: var(--muted); font-size: 0.62rem; }
+    .tank-stats { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; }
+    .stat { background: rgba(2,10,16,0.8); border: 1px solid rgba(16,185,129,0.22); border-radius: 8px; padding: 7px; text-align: center; }
+    .stat span { display: block; color: var(--muted); font-size: 0.61rem; }
 
-    /* DERECHA */
-    .right-col { display: flex; flex-direction: column; gap: 14px; }
+    /* DERECHA: LCD + RADAR + 4 SENSORES */
+    .right-stack { display: flex; flex-direction: column; gap: 14px; }
     .lcd-radar { display: grid; grid-template-columns: 1fr 145px; gap: 12px; }
     @media (max-width: 540px) { .lcd-radar { grid-template-columns: 1fr; } }
-
     .lcd-box { background: #02070c; border: 1.5px solid #13313d; border-radius: 12px; padding: 10px; display: flex; flex-direction: column; justify-content: center; gap: 6px; }
     .lcd-line {
       background: linear-gradient(180deg, #065f46, #047857); border: 1.5px solid #10b981; border-radius: 7px;
       padding: 9px 12px; font-family: 'JetBrains Mono', monospace; font-size: 0.96rem; font-weight: 700;
-      color: #ecfdf5; text-shadow: 0 0 8px rgba(167, 243, 208, 0.85); letter-spacing: 0.13em; white-space: pre; overflow-x: auto;
+      color: #ecfdf5; text-shadow: 0 0 8px rgba(167,243,208,0.85); letter-spacing: 0.13em; white-space: pre; overflow-x: auto;
     }
-
-    .radar { background: rgba(2, 10, 16, 0.85); border: 1px solid rgba(16, 185, 129, 0.3); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
-    .scope { position: relative; width: 70px; height: 70px; border-radius: 50%; border: 1.5px solid rgba(16, 185, 129, 0.55); background: repeating-radial-gradient(circle, transparent 0, transparent 15px, rgba(16, 185, 129, 0.2) 16px); overflow: hidden; }
-    .sweep { position: absolute; inset: 0; background: conic-gradient(from 0deg, rgba(16, 185, 129, 0.6), transparent 55%); animation: spin 2.4s linear infinite; }
-    .radar.alert .scope { border-color: var(--red); box-shadow: 0 0 18px rgba(239, 68, 68, 0.55); }
-    .radar.alert .sweep { background: conic-gradient(from 0deg, rgba(239, 68, 68, 0.85), transparent 55%); animation-duration: 0.8s; }
+    .radar { background: rgba(2,10,16,0.85); border: 1px solid rgba(16,185,129,0.32); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
+    .scope { position: relative; width: 70px; height: 70px; border-radius: 50%; border: 1.5px solid rgba(16,185,129,0.6); background: repeating-radial-gradient(circle, transparent 0, transparent 15px, rgba(16,185,129,0.22) 16px); overflow: hidden; }
+    .sweep { position: absolute; inset: 0; background: conic-gradient(from 0deg, rgba(16,185,129,0.65), transparent 55%); animation: spin 2.2s linear infinite; }
+    .radar.alert .scope { border-color: var(--red); box-shadow: 0 0 18px rgba(239,68,68,0.6); }
+    .radar.alert .sweep { background: conic-gradient(from 0deg, rgba(239,68,68,0.85), transparent 55%); animation-duration: 0.75s; }
     @keyframes spin { 100% { transform: rotate(360deg); } }
     .radar-txt { font-family: 'JetBrains Mono', monospace; font-size: 0.65rem; font-weight: 700; color: #6ee7b7; }
     .radar.alert .radar-txt { color: #fca5a5; }
 
-    /* SENSORES */
     .sensors { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-    .s-box { background: rgba(3, 12, 18, 0.78); border: 1px solid rgba(6, 182, 212, 0.22); border-radius: 12px; padding: 12px 14px; transition: 0.25s; }
-    .s-box.danger { border-color: rgba(239, 68, 68, 0.8); background: rgba(127, 29, 29, 0.28); }
-    .s-box.on { border-color: rgba(16, 185, 129, 0.8); background: rgba(6, 78, 59, 0.3); }
+    .s-box { background: rgba(3,12,18,0.8); border: 1px solid rgba(6,182,212,0.25); border-radius: 12px; padding: 12px 14px; transition: 0.25s; }
+    .s-box.danger { border-color: rgba(239,68,68,0.85); background: rgba(127,29,29,0.3); }
+    .s-box.on { border-color: rgba(16,185,129,0.85); background: rgba(6,78,59,0.32); }
     .s-head { display: flex; justify-content: space-between; font-size: 0.71rem; color: var(--muted); margin-bottom: 4px; }
     .s-val { font-family: 'Orbitron', sans-serif; font-size: 1.1rem; font-weight: 700; }
     .s-sub { font-family: 'JetBrains Mono', monospace; font-size: 0.67rem; color: #34d399; margin-top: 3px; }
 
-    /* INFERIOR + ARQUITECTURA */
+    /* INFERIOR: GRÁFICA + BITÁCORA */
     .bottom { display: grid; grid-template-columns: 1.3fr 1fr; gap: 14px; }
-    @media (max-width: 860px) { .bottom { grid-template-columns: 1fr; } }
+    @media (max-width: 840px) { .bottom { grid-template-columns: 1fr; } }
     .chart { width: 100%; height: 140px; }
     .chart svg { width: 100%; height: 100%; overflow: visible; }
     .logs { list-style: none; display: flex; flex-direction: column; gap: 7px; max-height: 140px; overflow-y: auto; font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; }
-    .log { display: flex; justify-content: space-between; gap: 8px; padding: 7px 10px; border-radius: 8px; background: rgba(2, 10, 16, 0.78); border-left: 3px solid var(--green); }
+    .log { display: flex; justify-content: space-between; gap: 8px; padding: 7px 10px; border-radius: 8px; background: rgba(2,10,16,0.8); border-left: 3px solid var(--green); }
     .log.warn { border-left-color: var(--amber); }
     .log.crit { border-left-color: var(--red); }
-
-    /* DIAGRAMA TÉCNICO UNIVERSITARIO */
-    .arch-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; }
-    .arch-step { background: rgba(2, 10, 16, 0.78); border: 1px solid rgba(16, 185, 129, 0.22); border-radius: 10px; padding: 11px; }
-    .arch-step strong { display: block; color: #67e8f9; margin-bottom: 4px; font-size: 0.75rem; }
-    .arch-step span { color: #cbd5e1; line-height: 1.4; display: block; }
   </style>
 </head>
 <body>
-  <div class="wrap">
+  <div class="shell">
     <!-- CABECERA -->
-    <header class="header">
+    <header class="topbar">
       <div class="brand">
         <div class="logo">
           <svg width="32" height="32" viewBox="0 0 64 64" fill="none">
@@ -212,64 +190,57 @@
         </div>
         <div>
           <h1>AGROSENSE</h1>
-          <p>SISTEMA IoT DE GESTIÓN HÍDRICA &amp; SEGURIDAD AGRÍCOLA • PROYECTO INTEGRADOR</p>
+          <p>SISTEMA IoT DE GESTIÓN HÍDRICA &amp; SEGURIDAD AGRÍCOLA • UTMACH</p>
         </div>
       </div>
-
-      <div class="status-group">
-        <div id="connPill" class="conn-pill">
-          <span class="dot"></span>
-          <span id="connText">ESP-32S DESCONECTADO</span>
-        </div>
-      </div>
+      <div id="connPill" class="pill"><span class="dot"></span><span id="connText">ESP-32S DESCONECTADO</span></div>
     </header>
 
-    <!-- BANCO DE PRUEBAS INTERACTIVO (PARA DEMOSTRACIÓN EN VIVO) -->
-    <section class="lab-bar">
-      <div class="lab-title">🧪 SIMULADOR DE DEFENSA (SIN HARDWARE CONECTADO):</div>
-      <div class="lab-btns">
-        <button id="btnAuto" class="btn" onclick="toggleAutoSim()">▶ Auto-Simulación</button>
-        <button id="btnFull" class="btn" onclick="manualTest('full')">💧 Tanque Lleno (85%)</button>
-        <button id="btnLow" class="btn" onclick="manualTest('low')">⚠️ Nivel Bajo + Bomba</button>
-        <button id="btnPir" class="btn danger-btn" onclick="manualTest('pir')">🚨 Alerta Intruso PIR</button>
-        <button id="btnReset" class="btn" onclick="resetOffline()">⏹ Modo Real (Offline)</button>
+    <!-- SIMULADOR INTERACTIVO -->
+    <section class="lab">
+      <div class="lab-top">
+        <div class="lab-title">🧪 SIMULADOR INTERACTIVO DE CAMPO (SIN ESP-32S CONECTADO)</div>
+        <div class="btns">
+          <button id="bAuto" class="btn" onclick="setAuto()">▶ Auto-Simulación</button>
+          <button id="bFull" class="btn" onclick="setPreset('full')">💧 Tanque 85%</button>
+          <button id="bLow" class="btn" onclick="setPreset('low')">⚠️ Nivel Bajo + Bomba</button>
+          <button id="bPir" class="btn danger" onclick="setPreset('pir')">🚨 Intruso PIR</button>
+          <button id="bOff" class="btn" onclick="goOffline()">⏹ Modo Real</button>
+        </div>
+      </div>
+      <div class="slider-row">
+        <span>Nivel manual:</span>
+        <input id="levelSlider" type="range" min="0" max="100" value="70" oninput="onSlide(this.value)" />
+        <strong id="sliderVal">70%</strong>
       </div>
     </section>
 
-    <!-- PANEL PRINCIPAL -->
-    <div class="hero">
-      <!-- TANQUE HIDRÁULICO -->
+    <!-- CUERPO PRINCIPAL -->
+    <div class="main-grid">
       <section class="card">
-        <div class="card-head">
-          <span class="card-title">Reservorio Hídrico</span>
-          <span class="badge">HC-SR04</span>
-        </div>
-        <div class="tank-stage">
-          <div class="tank-3d">
+        <div class="c-head"><span class="c-title">Reservorio Hídrico</span><span class="tag">HC-SR04</span></div>
+        <div class="tank-wrap">
+          <div class="tank">
             <div class="ticks"><span>100%</span><span>75%</span><span>50%</span><span>25%</span><span>0%</span></div>
             <div id="water" class="water"><div class="wave"></div></div>
-            <div class="tank-info">
+            <div class="tank-hud">
               <div id="pctText" class="tank-pct">--%</div>
               <div id="litText" class="tank-lit">--.- L / 20.0 L</div>
             </div>
           </div>
-          <div class="tank-meta">
-            <div class="meta-box"><span>CULTIVO OBJETIVO</span>🍌 Banano (Goteo)</div>
-            <div class="meta-box"><span>AUTONOMÍA RIEGO</span><strong id="autonomyText" style="color:#6ee7b7;">-- min</strong></div>
+          <div class="tank-stats">
+            <div class="stat"><span>CULTIVO</span>🍌 Banano</div>
+            <div class="stat"><span>AUTONOMÍA</span><strong id="autoMin" style="color:#6ee7b7;">-- min</strong></div>
           </div>
         </div>
       </section>
 
-      <!-- DERECHA: LCD + RADAR + SENSORES -->
-      <div class="right-col">
+      <div class="right-stack">
         <section class="card">
-          <div class="card-head">
-            <span class="card-title">Display LCD 16×2 &amp; Radar Perimetral</span>
-            <span class="badge" id="packetBadge">Sin señal ESP-32S</span>
-          </div>
+          <div class="c-head"><span class="c-title">Display LCD 16×2 &amp; Radar Perimetral</span><span class="tag" id="pktTag">Sin señal</span></div>
           <div class="lcd-radar">
             <div class="lcd-box">
-              <div class="lcd-line" id="lcd1">AGROSENSE v2.0  </div>
+              <div class="lcd-line" id="lcd1">AGROSENSE v3.0  </div>
               <div class="lcd-line" id="lcd2">ESPERANDO ESP32.</div>
             </div>
             <div class="radar" id="radarBox">
@@ -285,23 +256,20 @@
             <div class="s-val" id="valDist">-- cm</div>
             <div class="s-sub" id="subDist">Sensor ultrasónico</div>
           </div>
-
           <div class="s-box" id="boxHw">
             <div class="s-head"><span>Nivel Límite</span><span>HW-038</span></div>
             <div class="s-val" id="valHw">--</div>
-            <div class="s-sub" id="subHw">Sonda de conductividad</div>
+            <div class="s-sub" id="subHw">Sonda inmersión</div>
           </div>
-
           <div class="s-box" id="boxPir">
-            <div class="s-head"><span>Seguridad</span><span>PIR HC-SR501</span></div>
+            <div class="s-head"><span>Seguridad</span><span>PIR</span></div>
             <div class="s-val" id="valPir">--</div>
-            <div class="s-sub" id="subPir">Detección infrarroja</div>
+            <div class="s-sub" id="subPir">Perímetro caseta</div>
           </div>
-
           <div class="s-box" id="boxPump">
             <div class="s-head"><span>Electro-Bomba</span><span>RELÉ 5V</span></div>
             <div class="s-val" id="valPump">--</div>
-            <div class="s-sub" id="subPump">Actuador de riego</div>
+            <div class="s-sub" id="subPump">Actuador riego</div>
           </div>
         </section>
       </div>
@@ -310,248 +278,180 @@
     <!-- GRÁFICA Y BITÁCORA -->
     <div class="bottom">
       <section class="card">
-        <div class="card-head">
-          <span class="card-title">Telemetría Histórica del Reservorio (%)</span>
-          <span class="badge">TIEMPO REAL</span>
-        </div>
+        <div class="c-head"><span class="c-title">Curva de Nivel Hídrico (%)</span><span class="tag">EN VIVO</span></div>
         <div class="chart">
           <svg viewBox="0 0 500 130" preserveAspectRatio="none">
             <defs>
-              <linearGradient id="gArea" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#10b981" stop-opacity="0.5" />
-                <stop offset="100%" stop-color="#06b6d4" stop-opacity="0.0" />
+              <linearGradient id="gA" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#10b981" stop-opacity="0.55" />
+                <stop offset="100%" stop-color="#06b6d4" stop-opacity="0" />
               </linearGradient>
             </defs>
-            <path id="areaP" fill="url(#gArea)" d="" />
+            <path id="areaP" fill="url(#gA)" d="" />
             <path id="lineP" fill="none" stroke="#34d399" stroke-width="2.6" stroke-linecap="round" d="" />
           </svg>
         </div>
       </section>
 
       <section class="card">
-        <div class="card-head">
-          <span class="card-title">Bitácora de Auditoría IoT</span>
-          <span class="badge">EVENTOS</span>
-        </div>
+        <div class="c-head"><span class="c-title">Bitácora de Eventos</span><span class="tag">AUDITORÍA</span></div>
         <ul class="logs" id="logList">
-          <li class="log"><span>Sistema listo. Placa ESP-32S aún no conectada.</span><span>--:--</span></li>
+          <li class="log"><span>AgroSense listo. Usa el simulador o conecta tu ESP-32S.</span><span>--:--</span></li>
         </ul>
       </section>
     </div>
-
-    <!-- ARQUITECTURA DEL PROYECTO UNIVERSITARIO -->
-    <section class="card">
-      <div class="card-head">
-        <span class="card-title">Arquitectura Técnica del Sistema — AgroSense</span>
-        <span class="badge">UTMACH • INGENIERÍA</span>
-      </div>
-      <div class="arch-grid">
-        <div class="arch-step">
-          <strong>1. Adquisición de Campo</strong>
-          <span>Sensores HC-SR04 (nivel ultrasónico), HW-038 (límite crítico) y PIR (seguridad perimetral) alimentados por batería Li-Ion 3.7V + módulo solar HW-373.</span>
-        </div>
-        <div class="arch-step">
-          <strong>2. Procesamiento ESP-32S</strong>
-          <span>Microcontrolador Dual-Core que ejecuta control local inmediato (Relé de bomba, Buzzer, LEDs y LCD 16×2 I2C) y transmite paquetes JSON vía Wi-Fi HTTPS.</span>
-        </div>
-        <div class="arch-step">
-          <strong>3. Nube Firebase RTDB</strong>
-          <span>Base de datos NoSQL en tiempo real con validación de latido (heartbeat) para detectar desconexiones físicas del nodo en campo.</span>
-        </div>
-        <div class="arch-step">
-          <strong>4. Interfaz Web AgroSense</strong>
-          <span>Dashboard responsivo alojado en GitHub Pages con visualización hidráulica, curva histórica y simulador de pruebas para validación académica.</span>
-        </div>
-      </div>
-    </section>
   </div>
 
   <script>
-    const FIREBASE_URL = "https://ecoriego-tanque-default-rtdb.firebaseio.com/tanque.json";
-    const TANK_CM = 30;
-    const MAX_LITERS = 20,0;
-    let simMode = null; // null | 'auto' | 'manual'
-    let series = [];
-    let lastHash = "";
-    let unchangedCount = 0;
-    let prev = { pir: null, bomba: null, nivel: null };
+    const DB_URL = "https://ecoriego-tanque-default-rtdb.firebaseio.com/tanque.json";
+    const MAX_CM = 30, MAX_L = 20.0;
+    let mode = null, pts = [], lastHash = "", stale = 0, prev = {};
 
-    function nowStr() {
-      return new Date().toLocaleTimeString('es-EC', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-    }
+    const now = () => new Date().toLocaleTimeString('es-EC', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 
-    function addLog(msg, type = '') {
+    function log(msg, cls = '') {
       const ul = document.getElementById('logList');
       const li = document.createElement('li');
-      li.className = `log ${type}`;
-      li.innerHTML = `<span>${msg}</span><span>${nowStr()}</span>`;
+      li.className = 'log ' + cls;
+      li.innerHTML = '<span>' + msg + '</span><span>' + now() + '</span>';
       ul.prepend(li);
-      if (ul.children.length > 25) ul.removeChild(ul.lastChild);
+      if (ul.children.length > 20) ul.removeChild(ul.lastChild);
     }
 
-    function drawChart(pct) {
-      series.push(pct);
-      if (series.length > 22) series.shift();
-      if (series.length < 2) return;
-      const w = 500, h = 125, dx = w / (series.length - 1);
-      const pts = series.map((v, i) => `${(i * dx).toFixed(1)},${(h - (v / 100) * (h - 14) - 5).toFixed(1)}`);
-      const dL = `M ${pts.join(' L ')}`;
-      document.getElementById('lineP').setAttribute('d', dL);
-      document.getElementById('areaP').setAttribute('d', `${dL} L ${w},${h} L 0,${h} Z`);
+    function draw(pct) {
+      pts.push(pct);
+      if (pts.length > 20) pts.shift();
+      if (pts.length < 2) return;
+      const w = 500, h = 125, dx = w / (pts.length - 1);
+      const p = pts.map((v, i) => (i * dx).toFixed(1) + ',' + (h - (v / 100) * (h - 14) - 5).toFixed(1));
+      const d = 'M ' + p.join(' L ');
+      document.getElementById('lineP').setAttribute('d', d);
+      document.getElementById('areaP').setAttribute('d', d + ' L ' + w + ',' + h + ' L 0,' + h + ' Z');
     }
 
-    function setOfflineUI() {
+    function goOffline() {
+      document.querySelectorAll('.btn').forEach(b => b.classList.remove('active'));
+      mode = null; stale = 99;
       const pill = document.getElementById('connPill');
-      pill.className = 'conn-pill';
+      pill.className = 'pill';
       document.getElementById('connText').textContent = 'ESP-32S DESCONECTADO';
-      document.getElementById('packetBadge').textContent = 'Sin paquetes vivos';
-
+      document.getElementById('pktTag').textContent = 'Sin señal';
       document.getElementById('water').style.height = '0%';
       document.getElementById('pctText').textContent = '--%';
       document.getElementById('litText').textContent = '--.- L / 20.0 L';
-      document.getElementById('autonomyText').textContent = '-- min';
-
-      document.getElementById('valDist').textContent = '-- cm';
-      document.getElementById('valHw').textContent = '--';
-      document.getElementById('valPir').textContent = '--';
-      document.getElementById('valPump').textContent = '--';
-
-      document.getElementById('lcd1').textContent = 'AGROSENSE v2.0  ';
+      document.getElementById('autoMin').textContent = '-- min';
+      ['valDist','valHw','valPir','valPump'].forEach(id => document.getElementById(id).textContent = '--');
+      document.getElementById('lcd1').textContent = 'AGROSENSE v3.0  ';
       document.getElementById('lcd2').textContent = 'ESPERANDO ESP32.';
       document.getElementById('radarBox').classList.remove('alert');
       document.getElementById('radarTxt').textContent = 'EN ESPERA';
     }
 
-    function renderTelemetry(d, isSimulated = false) {
+    function render(d, sim) {
       const pill = document.getElementById('connPill');
-      pill.className = isSimulated ? 'conn-pill sim' : 'conn-pill online';
-      document.getElementById('connText').textContent = isSimulated ? 'MODO SIMULACIÓN ACTIVO' : 'ESP-32S EN LÍNEA';
-      document.getElementById('packetBadge').textContent = `Act: ${nowStr()}`;
+      pill.className = sim ? 'pill sim' : 'pill online';
+      document.getElementById('connText').textContent = sim ? 'SIMULACIÓN ACTIVA' : 'ESP-32S EN LÍNEA';
+      document.getElementById('pktTag').textContent = 'Act: ' + now();
 
-      const dist = Number(d.distancia ?? d.dist ?? 12);
-      const clamped = Math.max(0, Math.min(TANK_CM, dist));
-      const pct = Math.round(((TANK_CM - clamped) / TANK_CM) * 100);
-      const liters = ((pct / 100) * MAX_LITERS).toFixed(1);
-      const mins = Math.round((Number(liters) / 1.5) * 10); // estimación goteo
+      const dist = Number(d.distancia ?? 12);
+      const pct = Math.round(((MAX_CM - Math.max(0, Math.min(MAX_CM, dist))) / MAX_CM) * 100);
+      const lit = ((pct / 100) * MAX_L).toFixed(1);
 
-      const wEl = document.getElementById('water');
-      wEl.style.height = `${pct}%`;
-      wEl.className = 'water' + (pct <= 25 ? ' crit' : pct <= 55 ? ' warn' : '');
+      const w = document.getElementById('water');
+      w.style.height = pct + '%';
+      w.className = 'water' + (pct <= 25 ? ' crit' : pct <= 55 ? ' warn' : '');
 
-      document.getElementById('pctText').textContent = `${pct}%`;
-      document.getElementById('litText').textContent = `${liters} L / 20.0 L`;
-      document.getElementById('autonomyText').textContent = `${mins} min`;
+      document.getElementById('pctText').textContent = pct + '%';
+      document.getElementById('litText').textContent = lit + ' L / 20.0 L';
+      document.getElementById('autoMin').textContent = Math.round(lit * 6.5) + ' min';
+      document.getElementById('valDist').textContent = dist.toFixed(1) + ' cm';
 
-      document.getElementById('valDist').textContent = `${dist.toFixed(1)} cm`;
-      document.getElementById('subDist').textContent = pct <= 25 ? 'Reserva crítica baja' : 'Columna hídrica óptima';
+      const ok = Boolean(d.nivel ?? (pct > 25));
+      document.getElementById('valHw').textContent = ok ? 'ÓPTIMO' : 'BAJO';
+      document.getElementById('boxHw').classList.toggle('danger', !ok);
 
-      const nivelOk = Boolean(d.nivel ?? d.hw038 ?? (pct > 20));
-      document.getElementById('valHw').textContent = nivelOk ? 'ÓPTIMO' : 'BAJO';
-      document.getElementById('subHw').textContent = nivelOk ? 'Electrodos sumergidos' : 'Nivel límite alcanzado';
-      document.getElementById('boxHw').classList.toggle('danger', !nivelOk);
-
-      const pir = Boolean(d.pir ?? d.movimiento ?? false);
+      const pir = Boolean(d.pir);
       document.getElementById('valPir').textContent = pir ? 'ALERTA' : 'SEGURO';
-      document.getElementById('subPir').textContent = pir ? 'Movimiento en caseta' : 'Perímetro despejado';
       document.getElementById('boxPir').classList.toggle('danger', pir);
       document.getElementById('radarBox').classList.toggle('alert', pir);
       document.getElementById('radarTxt').textContent = pir ? '¡INTRUSO PIR!' : 'PERÍMETRO OK';
 
-      const bomba = Boolean(d.bomba ?? d.rele ?? false);
-      document.getElementById('valPump').textContent = bomba ? 'ACTIVA' : 'APAGADA';
-      document.getElementById('subPump').textContent = bomba ? 'Regando parcela banano' : 'Válvula en espera';
-      document.getElementById('boxPump').classList.toggle('on', bomba);
+      const pump = Boolean(d.bomba);
+      document.getElementById('valPump').textContent = pump ? 'ACTIVA' : 'APAGADA';
+      document.getElementById('boxPump').classList.toggle('on', pump);
 
-      const l1 = d.lcd1 || (pir ? 'ALERTA INTRUSO! ' : (nivelOk ? 'AGROSENSE OK    ' : 'TANQUE VACIO!   '));
-      const l2 = d.lcd2 || `N:${pct}% ${liters}L B:${bomba ? 'ON' : 'OFF'}`;
+      const l1 = d.lcd1 || (pir ? 'ALERTA INTRUSO! ' : (ok ? 'AGROSENSE OK    ' : 'TANQUE VACIO!   '));
+      const l2 = d.lcd2 || ('N:' + pct + '% ' + lit + 'L B:' + (pump ? 'ON' : 'OFF'));
       document.getElementById('lcd1').textContent = l1.padEnd(16, ' ').slice(0, 16);
       document.getElementById('lcd2').textContent = l2.padEnd(16, ' ').slice(0, 16);
 
-      if (prev.pir !== pir && pir) addLog('Seguridad PIR: Movimiento detectado en perímetro', 'crit');
-      if (prev.bomba !== null && prev.bomba !== bomba) addLog(bomba ? 'Relé ON: Bomba de riego activada' : 'Relé OFF: Bomba detenida', 'warn');
-      if (prev.nivel !== null && prev.nivel !== nivelOk && !nivelOk) addLog('Alerta HW-038: Nivel crítico alcanzado', 'crit');
-      prev = { pir, bomba, nivel: nivelOk };
-
-      drawChart(pct);
+      if (prev.pir !== pir && pir) log('Alerta PIR: Movimiento detectado', 'crit');
+      if (prev.pump !== undefined && prev.pump !== pump) log(pump ? 'Relé ON: Bomba regando' : 'Relé OFF: Bomba detenida', 'warn');
+      prev = { pir, pump };
+      draw(pct);
     }
 
-    function clearBtnStates() {
-      document.querySelectorAll('.lab-btns .btn').forEach(b => b.classList.remove('active'));
+    function onSlide(val) {
+      document.querySelectorAll('.btn').forEach(b => b.classList.remove('active'));
+      mode = 'manual';
+      document.getElementById('sliderVal').textContent = val + '%';
+      const dist = MAX_CM * (1 - val / 100);
+      render({ distancia: dist, nivel: val > 25, pir: false, bomba: val <= 25 }, true);
     }
 
-    function toggleAutoSim() {
-      clearBtnStates();
-      if (simMode === 'auto') {
-        resetOffline();
-        return;
+    function setAuto() {
+      if (mode === 'auto') { goOffline(); return; }
+      document.querySelectorAll('.btn').forEach(b => b.classList.remove('active'));
+      mode = 'auto';
+      document.getElementById('bAuto').classList.add('active');
+      log('Auto-simulación iniciada');
+      loop();
+    }
+
+    function setPreset(type) {
+      document.querySelectorAll('.btn').forEach(b => b.classList.remove('active'));
+      mode = 'manual';
+      if (type === 'full') {
+        document.getElementById('bFull').classList.add('active');
+        document.getElementById('levelSlider').value = 85;
+        document.getElementById('sliderVal').textContent = '85%';
+        render({ distancia: 4.5, nivel: true, pir: false, bomba: false }, true);
+        log('Simulación: Tanque al 85%');
+      } else if (type === 'low') {
+        document.getElementById('bLow').classList.add('active');
+        document.getElementById('levelSlider').value = 18;
+        document.getElementById('sliderVal').textContent = '18%';
+        render({ distancia: 24.6, nivel: false, pir: false, bomba: true }, true);
+        log('Simulación: Nivel crítico + Bomba encendida', 'warn');
+      } else if (type === 'pir') {
+        document.getElementById('bPir').classList.add('active');
+        render({ distancia: 10.5, nivel: true, pir: true, bomba: false }, true);
+        log('Simulación: Alerta de intrusión PIR', 'crit');
       }
-      simMode = 'auto';
-      document.getElementById('btnAuto').classList.add('active');
-      addLog('Auto-simulación de campo iniciada');
-      tick();
     }
 
-    function manualTest(scenario) {
-      clearBtnStates();
-      simMode = 'manual';
-      if (scenario === 'full') {
-        document.getElementById('btnFull').classList.add('active');
-        renderTelemetry({ distancia: 4.5, nivel: true, pir: false, bomba: false }, true);
-        addLog('Prueba manual: Reservorio al 85%');
-      } else if (scenario === 'low') {
-        document.getElementById('btnLow').classList.add('active');
-        renderTelemetry({ distancia: 24.5, nivel: false, pir: false, bomba: true }, true);
-        addLog('Prueba manual: Nivel crítico + Bomba activa', 'warn');
-      } else if (scenario === 'pir') {
-        document.getElementById('btnPir').classList.add('active');
-        renderTelemetry({ distancia: 11.0, nivel: true, pir: true, bomba: false }, true);
-        addLog('Prueba manual: Alerta de intrusión PIR', 'crit');
-      }
-    }
-
-    function resetOffline() {
-      clearBtnStates();
-      simMode = null;
-      unchangedCount = 99;
-      setOfflineUI();
-      addLog('Simulación detenida. Esperando placa ESP-32S real.');
-    }
-
-    async function tick() {
-      if (simMode === 'manual') return;
-      if (simMode === 'auto') {
-        const d = 6 + Math.sin(Date.now() / 3000) * 6 + Math.random();
-        renderTelemetry({ distancia: d, nivel: d < 22, pir: Math.random() > 0.86, bomba: d > 11 }, true);
+    async function loop() {
+      if (mode === 'manual') return;
+      if (mode === 'auto') {
+        const d = 6 + Math.sin(Date.now() / 2800) * 6 + Math.random();
+        const pct = Math.round(((MAX_CM - d) / MAX_CM) * 100);
+        document.getElementById('levelSlider').value = pct;
+        document.getElementById('sliderVal').textContent = pct + '%';
+        render({ distancia: d, nivel: pct > 25, pir: Math.random() > 0.86, bomba: pct < 45 }, true);
         return;
       }
       try {
-        const res = await fetch(FIREBASE_URL, { cache: 'no-store' });
-        if (!res.ok) { setOfflineUI(); return; }
-        const data = await res.json();
-        if (!data) { setOfflineUI(); return; }
-
-        // Verifica si Firebase realmente recibió datos nuevos del ESP-32S
-        const currentHash = JSON.stringify(data);
-        if (currentHash === lastHash) {
-          unchangedCount++;
-        } else {
-          lastHash = currentHash;
-          unchangedCount = 0;
-        }
-
-        // Si los datos en Firebase no cambian en 4 ciclos (8s), el ESP-32S está apagado
-        if (unchangedCount >= 4) {
-          setOfflineUI();
-        } else {
-          renderTelemetry(data, false);
-        }
-      } catch (e) {
-        setOfflineUI();
-      }
+        const r = await fetch(DB_URL, { cache: 'no-store' });
+        const data = await r.json();
+        if (!data) { goOffline(); return; }
+        const h = JSON.stringify(data);
+        if (h === lastHash) stale++; else { lastHash = h; stale = 0; }
+        if (stale >= 4) goOffline(); else render(data, false);
+      } catch (e) { goOffline(); }
     }
 
-    setOfflineUI();
-    setInterval(tick, 2000);
+    goOffline();
+    setInterval(loop, 2000);
   </script>
 </body>
 </html>
